@@ -112,7 +112,7 @@ export interface AgentContext {
   cwd: string;
 }
 
-export type ProviderId = 'openai' | 'anthropic' | 'openai-compatible' | 'mistral' | 'local';
+export type ProviderId = 'openai' | 'anthropic' | 'openai-compatible' | 'mistral' | 'local' | 'mock';
 
 export interface ModelConfig {
   provider: ProviderId;

@@ -1,3 +1,4 @@
+import { isDevelopmentEnv } from '@ai-pass/shared';
 import type { ModelCatalogEntry, ProviderDefinition, HubProviderId } from './types.js';
 
 export const PROVIDER_DEFINITIONS: ProviderDefinition[] = [
@@ -177,6 +178,17 @@ export const PROVIDER_DEFINITIONS: ProviderDefinition[] = [
     backendProvider: 'openai-compatible',
     defaultBaseUrl: 'https://api.sambanova.ai/v1',
   },
+  {
+    id: 'mock',
+    name: 'Fake model (local only)',
+    description: 'Instant fixed answers for local development and tests',
+    authModes: ['none'],
+    website: '',
+    supportsStreaming: true,
+    supportsTools: true,
+    backendProvider: 'mock',
+    devOnly: true,
+  },
 ];
 
 function model(
@@ -261,6 +273,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   model('ollama-llama3', 'ollama', 'Ollama', 'llama3.2', 'Ollama Llama 3.2', 'Local offline model', 'fast', 'good', 'free', 128000, 0, 0, ['Privacy', 'Offline'], ['local']),
   model('hf-mistral-7b', 'huggingface', 'HuggingFace', 'mistralai/Mistral-7B-Instruct-v0.3', 'HF Mistral 7B', 'Hosted open model', 'fast', 'good', 'free', 32768, 0.1, 0.1, ['Experiments'], ['open']),
   model('together-llama', 'together', 'Together', 'meta-llama/Llama-3.3-70B-Instruct-Turbo', 'Together Llama 70B', 'Fast open inference', 'fast', 'good', 'standard', 128000, 0.88, 0.88, ['Scale', 'Fine-tunes'], []),
+  model('mock-1', 'mock', 'Fake model', 'mock-1', 'Fake model', 'Deterministic local-only model', 'fast', 'good', 'free', 8192, 0, 0, ['Local development', 'Tests'], ['mock']),
   model('fireworks-llama', 'fireworks', 'Fireworks', 'accounts/fireworks/models/llama-v3p3-70b-instruct', 'Fireworks Llama 70B', 'Optimized inference', 'fast', 'good', 'standard', 128000, 0.9, 0.9, ['Production', 'Low latency'], []),
 ];
 
@@ -268,7 +281,8 @@ export class ProviderRegistry {
   private readonly providers: Map<HubProviderId, ProviderDefinition>;
 
   constructor(defs: ProviderDefinition[] = PROVIDER_DEFINITIONS) {
-    this.providers = new Map(defs.map((p) => [p.id, p]));
+    const visible = isDevelopmentEnv() ? defs : defs.filter((p) => !p.devOnly);
+    this.providers = new Map(visible.map((p) => [p.id, p]));
   }
 
   list(): ProviderDefinition[] {
@@ -288,7 +302,9 @@ export class ModelCatalog {
   private readonly models: Map<string, ModelCatalogEntry>;
 
   constructor(entries: ModelCatalogEntry[] = MODEL_CATALOG) {
-    this.models = new Map(entries.map((m) => [m.id, m]));
+    const devOnlyProviders = new Set(PROVIDER_DEFINITIONS.filter((p) => p.devOnly).map((p) => p.id));
+    const visible = isDevelopmentEnv() ? entries : entries.filter((m) => !devOnlyProviders.has(m.providerId));
+    this.models = new Map(visible.map((m) => [m.id, m]));
   }
 
   list(): ModelCatalogEntry[] {
