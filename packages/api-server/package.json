@@ -20,6 +20,8 @@
   "start": "node dist/main.js",
   "typecheck": "tsc --noEmit",
   "test": "vitest run",
+  "seed": "tsx src/seed/run.ts",
+  "seed:dist": "node dist/seed/run.js",
   "clean": "rm -rf dist *.tsbuildinfo"
   },
   "dependencies": {
