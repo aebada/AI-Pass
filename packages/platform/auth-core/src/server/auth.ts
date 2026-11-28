@@ -9,6 +9,13 @@ import { ac, roles } from './permissions.js';
 import { resolveSessionContext } from './provisioning.js';
 import { validateRegistration } from './validation.js';
 
+type EnvRecord = Record<string, string | undefined>;
+
+/** The opt-out only works in local and test; elsewhere the limiter is always on. */
+export function isRateLimitEnabled(env: EnvRecord = process.env): boolean {
+  return !(env.AUTH_DISABLE_RATE_LIMIT === 'true' && isDevelopmentEnv(env));
+}
+
 const SESSION_LIFETIME_SECONDS = 60 * 60 * 24 * 7;
 const SESSION_REFRESH_SECONDS = 60 * 60 * 24;
 const MIN_PASSWORD_LENGTH = 12;
@@ -53,7 +60,7 @@ export function createAuth() {
     rateLimit: {
       // A suite that signs in more than five times a minute would otherwise
       // trip the sign-in limiter and fail for the wrong reason.
-      enabled: !(process.env.AUTH_DISABLE_RATE_LIMIT === 'true' && isDevelopmentEnv()),
+      enabled: isRateLimitEnabled(),
       window: 60,
       max: 100,
       customRules: {

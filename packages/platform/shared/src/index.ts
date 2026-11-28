@@ -448,3 +448,6 @@ export { LIVESYNC_EVENT_TYPES } from './livesync.js';
 
 export type { AppEnv } from './app-env.js';
 export { getAppEnv, isDevelopmentEnv } from './app-env.js';
+
+export type { WorkspaceSettingsDefaults } from './workspace-defaults.js';
+export { developmentWorkspaceSettings } from './workspace-defaults.js';

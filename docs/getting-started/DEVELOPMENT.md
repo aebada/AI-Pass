@@ -50,8 +50,8 @@ API tests run against `aipass_test`, never `aipass_dev`.
 | Command | What it does |
 |---|---|
 | `pnpm local:doctor` | Checks Docker, Node, pnpm, `.env`, Postgres, both databases and migrations. Prints a fix for each problem. |
-| `pnpm local:reset --yes` | Drops `aipass_dev`, migrates it and seeds it again. Never touches `aipass_test`. Without `--yes` it only explains what it would do. |
-| `pnpm local:seed` | Loads the seed data into the database in `DATABASE_URL`. Safe to repeat. |
+| `pnpm local:reset --yes` | Drops `aipass_dev`, migrates it and seeds it again. Never touches `aipass_test`. `local:setup` and `local:reset` take their database URLs from `.env` (never from your shell) and refuse non-local hosts. Without `--yes` it only explains what it would do. |
+| `pnpm local:seed` | Loads the seed data into the database in `DATABASE_URL`. Safe to repeat. Refuses any database host other than `localhost`, `127.0.0.1`, `::1` or `postgres`. |
 | `pnpm local:ollama` | Starts the optional Ollama container (`ai` profile) and pulls `qwen2.5:0.5b-instruct`. Prints `LOCAL_PROVIDER_URL=http://localhost:11434/v1`. Put that in `.env` to use a real local model. |
 
 ## How `APP_ENV` works
@@ -95,7 +95,7 @@ The Support workspace has three tools (`look-up-order`, `issue-refund`, and `leg
 
 ## Troubleshooting
 
-**Docker is not running.** The scripts print `Start Docker Desktop and try again.` Start Docker Desktop, wait until it says it is running, and repeat the command.
+**Docker is not running.** `pnpm local:setup` and `pnpm local:doctor` print `Start Docker Desktop and try again.` Start Docker Desktop, wait until it says it is running, and repeat the command.
 
 **Docker is not installed.** The scripts print `Install Docker Desktop: https://www.docker.com/products/docker-desktop/`. Install it, start it, and repeat the command.
 

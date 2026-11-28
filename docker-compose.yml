@@ -18,6 +18,8 @@ services:
 
   api:
     profiles: ['app']
+    # node as PID 1 ignores SIGTERM; a tiny init makes `docker compose stop` clean
+    init: true
     build:
       context: .
       dockerfile: Dockerfile.api

@@ -1,7 +1,15 @@
 import '../load-env.js';
 import { disconnectPrisma } from '@ai-pass/db';
 import { LOCAL_SEED_PASSWORD } from '../local-defaults.js';
+import { assertLocalDatabase } from './guard.js';
 import { seedLocalData } from './seed.js';
+
+try {
+  assertLocalDatabase(process.env.DATABASE_URL);
+} catch (error) {
+  console.error((error as Error).message);
+  process.exit(1);
+}
 
 try {
   const { created } = await seedLocalData({

@@ -1,13 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { getAuth } from '@ai-pass/auth-core/server';
 import { getPrisma } from '@ai-pass/db';
-import { isDevelopmentEnv } from '@ai-pass/shared';
-import {
-  SEED_ORGANIZATIONS,
-  SEED_USERS,
-  WORKSPACE_DEFAULT_MODEL,
-  WORKSPACE_PROVIDERS,
-} from './data.js';
+import { developmentWorkspaceSettings, isDevelopmentEnv } from '@ai-pass/shared';
+import { SEED_ORGANIZATIONS, SEED_USERS } from './data.js';
 
 export interface SeedResult {
   created: {
@@ -53,7 +48,8 @@ export async function seedLocalData(options: { password: string }): Promise<Seed
     return id;
   };
 
-  const providerId = process.env.DEFAULT_MODEL_PROVIDER ?? 'mock';
+  // Non-null: the development check at the top of this function passed.
+  const workspaceDefaults = developmentWorkspaceSettings()!;
 
   for (const seedOrg of SEED_ORGANIZATIONS) {
     let organization = await prisma.organization.findUnique({ where: { slug: seedOrg.slug } });
@@ -110,12 +106,7 @@ export async function seedLocalData(options: { password: string }): Promise<Seed
       const settings = await prisma.workspaceSettings.findUnique({ where: { teamId: team.id } });
       if (!settings) {
         await prisma.workspaceSettings.create({
-          data: {
-            teamId: team.id,
-            defaultProviderId: providerId,
-            defaultModelId: WORKSPACE_DEFAULT_MODEL,
-            allowedProviders: WORKSPACE_PROVIDERS,
-          },
+          data: { teamId: team.id, ...workspaceDefaults },
         });
       }
 

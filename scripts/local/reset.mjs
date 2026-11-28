@@ -1,11 +1,13 @@
-// Drops and recreates aipass_dev, then reloads the seed data. Never touches aipass_test.
+// Drops and recreates the dev database (aipass_dev), then reloads the seed data. Never touches aipass_test.
 import {
   checkDocker,
+  assertLocalDatabaseUrl,
+  databaseName,
   databaseUrls,
   fail,
-  loadEnv,
   migrateDeploy,
   psql,
+  readEnvFile,
   run,
   waitForPostgres,
 } from './lib.mjs';
@@ -21,26 +23,28 @@ const docked = checkDocker();
 if (!docked.ok) fail(docked.message);
 if (!(await waitForPostgres(10_000))) fail('Postgres is not running. Run: pnpm local:setup');
 
-const env = loadEnv();
+// The database comes from the .env file and defaults only, never from the shell.
+const env = readEnvFile();
 const urls = databaseUrls(env);
+const refusal = assertLocalDatabaseUrl(urls.dev);
+if (refusal) fail(refusal);
+const devName = databaseName(urls.dev);
 
-console.log('Dropping and recreating aipass_dev...');
-const terminate = psql(
-  "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='aipass_dev' AND pid <> pg_backend_pid()",
-);
-if (!terminate.ok) fail(`Could not close connections to aipass_dev.\n${terminate.stderr.trim()}`);
-const dropped = psql('DROP DATABASE IF EXISTS aipass_dev');
-if (!dropped.ok) fail(`Could not drop aipass_dev.\n${dropped.stderr.trim()}`);
-const created = psql('CREATE DATABASE aipass_dev');
-if (!created.ok) fail(`Could not create aipass_dev.\n${created.stderr.trim()}`);
+console.log(`Dropping and recreating ${devName}...`);
+const dropped = psql(`DROP DATABASE IF EXISTS ${devName} WITH (FORCE)`);
+if (!dropped.ok) fail(`Could not drop ${devName}.
+${dropped.stderr.trim()}`);
+const created = psql(`CREATE DATABASE ${devName}`);
+if (!created.ok) fail(`Could not create ${devName}.
+${created.stderr.trim()}`);
 
 if (!migrateDeploy(urls.dev).ok) fail('Migrations failed.');
 const seed = run('pnpm', ['--filter', '@ai-pass/api-server', 'seed'], {
   env: {
     DATABASE_URL: urls.dev,
-    APP_ENV: env.APP_ENV || 'local',
+    APP_ENV: env.APP_ENV,
     BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET,
   },
 });
 if (!seed.ok) fail('Seeding failed.');
-console.log('aipass_dev was reset and reseeded.');
+console.log(`${devName} was reset and reseeded.`);

@@ -47,9 +47,6 @@ export const SEED_USERS: SeedUser[] = [
   { email: 'member@globex.test', name: 'Globex Member' },
 ];
 
-export const WORKSPACE_PROVIDERS = ['mock', 'local', 'openai', 'anthropic', 'mistral'];
-export const WORKSPACE_DEFAULT_MODEL = 'mock-1';
-
 const orderSchema = {
   type: 'object',
   properties: { orderId: { type: 'string' } },

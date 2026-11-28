@@ -114,7 +114,9 @@ export function run(command, args, { env = {}, capture = false } = {}) {
   const shell = process.platform === 'win32' && command === 'pnpm';
   const result = spawnSync(command, args, {
     cwd: ROOT,
-    env: { ...process.env, ...env },
+    env: Object.fromEntries(
+      Object.entries({ ...process.env, ...env }).filter(([, value]) => value !== undefined),
+    ),
     shell,
     encoding: 'utf8',
     stdio: capture ? 'pipe' : 'inherit',
@@ -194,16 +196,55 @@ export async function waitForPostgres(timeoutMs = 60_000) {
   return false;
 }
 
-/** Connection URLs for both databases, with POSTGRES_PORT applied. */
-export function databaseUrls(env = loadEnv()) {
-  const port = postgresPort(env);
+/**
+ * Connection URLs for both databases, with POSTGRES_PORT applied. Built from
+ * the .env file values and the built-in defaults only: an exported
+ * DATABASE_URL in the shell must never become the migrate or seed target.
+ */
+export function databaseUrls(fileEnv = readEnvFile()) {
+  const port = postgresPort(fileEnv);
   return {
-    dev: withPort(env.DATABASE_URL || 'postgresql://aipass:aipass@localhost:5432/aipass_dev', port),
+    dev: withPort(
+      fileEnv.DATABASE_URL || 'postgresql://aipass:aipass@localhost:5432/aipass_dev',
+      port,
+    ),
     test: withPort(
-      env.TEST_DATABASE_URL || 'postgresql://aipass:aipass@localhost:5432/aipass_test',
+      fileEnv.TEST_DATABASE_URL || 'postgresql://aipass:aipass@localhost:5432/aipass_test',
       port,
     ),
   };
+}
+
+const LOCAL_DATABASE_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]', 'postgres']);
+
+/** True only when the URL points at this machine or the compose `postgres` service. */
+export function isLocalDatabaseHost(databaseUrl) {
+  try {
+    return LOCAL_DATABASE_HOSTS.has(new URL(databaseUrl).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Returns null when the URL is a local database, otherwise a one-line refusal. */
+export function assertLocalDatabaseUrl(databaseUrl) {
+  if (isLocalDatabaseHost(databaseUrl)) return null;
+  let host = 'unknown';
+  try {
+    host = new URL(databaseUrl).hostname || host;
+  } catch {
+    // keep "unknown"
+  }
+  return `Refusing to run: the database host "${host}" is not localhost, 127.0.0.1, ::1 or postgres.`;
+}
+
+/** The database name in a URL; only plain identifiers are accepted (it goes into SQL). */
+export function databaseName(databaseUrl) {
+  const name = decodeURIComponent(new URL(databaseUrl).pathname.replace(/^\//, ''));
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+    throw new Error(`Unsupported database name "${name}" in ${new URL(databaseUrl).hostname} URL`);
+  }
+  return name;
 }
 
 export function migrateDeploy(databaseUrl) {

@@ -162,4 +162,36 @@ describe.skipIf(!hasDatabase)('local seed', () => {
       knowledgeBase: 0,
     });
   });
+
+  describe('development workspace defaults', () => {
+    async function createWorkspace(name: string) {
+      await seedLocalData({ password: SEED_PASSWORD });
+      const agent = await signedIn('owner@acme.test');
+      const me = (await agent.get('/api/v1/me')).body as MePayload;
+      const response = await agent
+        .post(`/api/v1/organizations/${me.organizationId}/workspaces`)
+        .send({ name });
+      expect(response.status).toBe(201);
+      return getPrisma().workspaceSettings.findUniqueOrThrow({
+        where: { teamId: response.body.workspace.id },
+      });
+    }
+
+    it('gives a workspace created through the API the mock provider defaults', async () => {
+      const settings = await createWorkspace('Created via API');
+
+      expect(settings.defaultProviderId).toBe('mock');
+      expect(settings.defaultModelId).toBe('mock-1');
+      expect(settings.allowedProviders).toEqual(['mock', 'local', 'openai', 'anthropic', 'mistral']);
+    });
+
+    it('follows DEFAULT_MODEL_PROVIDER and has no model for a non-mock provider', async () => {
+      vi.stubEnv('DEFAULT_MODEL_PROVIDER', 'local');
+
+      const settings = await createWorkspace('Created for local model');
+
+      expect(settings.defaultProviderId).toBe('local');
+      expect(settings.defaultModelId).toBeNull();
+    });
+  });
 });

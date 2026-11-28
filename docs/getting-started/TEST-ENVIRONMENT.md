@@ -52,9 +52,18 @@ Acme has workspaces Support (everyone) and Finance (owner and admin). Globex has
 
 ## Postman
 
-1. In Postman choose Import and select both files from `tools/postman/`:
-   `AI-Pass-local.postman_collection.json` and `AI-Pass-local.postman_environment.json`.
-2. Select the environment "AI-Pass local" (top right).
+1. In Postman choose Import and select the collection and the environments from `tools/postman/`:
+   `AI-Pass-local.postman_collection.json` plus the environment files. There is one environment per seeded account:
+
+   | Environment | File |
+   |---|---|
+   | AI-Pass local - owner@acme.test | `AI-Pass-local.postman_environment.json` |
+   | AI-Pass local - admin@acme.test | `AI-Pass-local.acme-admin.postman_environment.json` |
+   | AI-Pass local - member@acme.test | `AI-Pass-local.acme-member.postman_environment.json` |
+   | AI-Pass local - owner@globex.test | `AI-Pass-local.globex-owner.postman_environment.json` |
+   | AI-Pass local - member@globex.test | `AI-Pass-local.globex-member.postman_environment.json` |
+
+2. To work as an account, pick its environment (top right), then run Auth, Sign in. To switch account, pick another environment and run Sign in again. The collection's requests are written for the Acme owner, so assertions that need owner rights fail for the other accounts; that is the point when you test permissions.
 3. Run the collection with the Runner, in order. Folders: Auth, Me & workspaces, Tools, Knowledge bases, Agent bindings, Isolation checks.
 
 Run Auth and "Me & workspaces" first. They save `workspaceId` and other values that later folders need, so "Isolation checks" fails if you skip them. Each full run adds one workspace, one tool and one archived knowledge base to the local data. Use the reset above to clean up.
@@ -71,3 +80,9 @@ The fake model needs no key. It repeats what you say, and reacts to these phrase
 | `#tool:<slug>` | the model calls that tool, for example `#tool:look-up-order` |
 
 Any other text gets `[mock:mock-1] You said: "<your text>"`.
+
+These phrases become reachable from the API once the model and test-console endpoint lands (Sprint 2, S2-22 and S2-23). Until then developers and the automated tests use them.
+
+## Troubleshooting
+
+**Docker isn't running.** Commands fail with a message like "Cannot connect to the Docker daemon" or "failed to connect to the docker API". Start Docker Desktop, wait until it says it is running, and repeat the command.

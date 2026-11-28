@@ -8,13 +8,14 @@ import {
   ROOT,
   WEB_ENV_PATH,
   checkDocker,
+  assertLocalDatabaseUrl,
   databaseExists,
+  databaseName,
   databaseUrls,
   docker,
   fail,
   generateSecret,
   hasPortConflict,
-  loadEnv,
   mergeEnv,
   migrateDeploy,
   parseEnv,
@@ -22,6 +23,7 @@ import {
   postgresPort,
   printAccounts,
   psql,
+  readEnvFile,
   run,
   waitForPostgres,
   withPort,
@@ -83,8 +85,13 @@ const webAdded = writeMerged(
 console.log(
   webAdded.length > 0 ? `apps/web/.env.local: added ${webAdded.join(', ')}` : 'apps/web/.env.local: unchanged',
 );
-const env = loadEnv();
+// Database targets come from the .env file and defaults only, never from the shell.
+const env = readEnvFile();
 const urls = databaseUrls(env);
+const refusal = assertLocalDatabaseUrl(urls.dev) ?? assertLocalDatabaseUrl(urls.test);
+if (refusal) fail(refusal);
+const devName = databaseName(urls.dev);
+const testName = databaseName(urls.test);
 const port = postgresPort(env);
 
 // 3. Port conflict
@@ -111,21 +118,21 @@ if (databaseExists('aipass_test')) {
 // 6. Prisma client, workspace builds, migrations
 step('Generating the Prisma client and building workspace packages');
 if (!run('pnpm', ['--filter', '@ai-pass/db', 'generate']).ok) fail('prisma generate failed.');
-if (!run('pnpm', ['turbo', 'run', 'build', '--filter=...@ai-pass/api-server']).ok) {
+if (!run('pnpm', ['turbo', 'run', 'build', '--filter=@ai-pass/api-server...']).ok) {
   fail('Building the workspace packages failed.');
 }
 step('Applying migrations');
-for (const [name, url] of [['aipass_dev', urls.dev], ['aipass_test', urls.test]]) {
+for (const [name, url] of [[devName, urls.dev], [testName, urls.test]]) {
   console.log(`-- ${name}`);
   if (!migrateDeploy(url).ok) fail(`Migrations failed for ${name}.`);
 }
 
 // 7. Seed
-step('Seeding aipass_dev');
+step(`Seeding ${devName}`);
 const seed = run('pnpm', ['--filter', '@ai-pass/api-server', 'seed'], {
   env: {
     DATABASE_URL: urls.dev,
-    APP_ENV: env.APP_ENV || 'local',
+    APP_ENV: env.APP_ENV,
     BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET,
   },
 });

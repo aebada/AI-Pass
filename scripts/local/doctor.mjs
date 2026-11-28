@@ -68,7 +68,7 @@ if (!docked.ok) {
 
 // Databases and migrations
 if (postgresUp) {
-  const urls = databaseUrls(env);
+  const urls = databaseUrls(fileEnv);
   for (const [name, url] of [['aipass_dev', urls.dev], ['aipass_test', urls.test]]) {
     if (!databaseExists(name)) {
       bad(`Database ${name} does not exist`, 'Run: pnpm local:setup');
