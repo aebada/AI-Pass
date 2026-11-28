@@ -1,7 +1,7 @@
 import { isDevelopmentEnv } from '@ai-pass/shared';
 import type { ModelCatalogEntry, ProviderDefinition, HubProviderId } from './types.js';
 
-export const PROVIDER_DEFINITIONS: ProviderDefinition[] = [
+const ALL_PROVIDER_DEFINITIONS: ProviderDefinition[] = [
   {
     id: 'openai',
     name: 'OpenAI',
@@ -191,6 +191,11 @@ export const PROVIDER_DEFINITIONS: ProviderDefinition[] = [
   },
 ];
 
+/** devOnly providers exist only when APP_ENV is local or test. */
+export const PROVIDER_DEFINITIONS: ProviderDefinition[] = isDevelopmentEnv()
+  ? ALL_PROVIDER_DEFINITIONS
+  : ALL_PROVIDER_DEFINITIONS.filter((p) => !p.devOnly);
+
 function model(
   id: string,
   providerId: HubProviderId,
@@ -226,8 +231,8 @@ function model(
   };
 }
 
-/** Static model catalog — demo data for static export */
-export const MODEL_CATALOG: ModelCatalogEntry[] = [
+/** Unfiltered model data; MODEL_CATALOG below applies the devOnly filter. */
+const ALL_MODEL_CATALOG: ModelCatalogEntry[] = [
   model('gpt-5', 'openai', 'OpenAI', 'gpt-5', 'GPT-5', 'Frontier reasoning and coding', 'balanced', 'frontier', 'frontier', 256000, 15, 60, ['Complex reasoning', 'Agent workflows', 'Code generation'], ['flagship']),
   model('gpt-4o', 'openai', 'OpenAI', 'gpt-4o', 'GPT-4o', 'Multimodal flagship', 'balanced', 'frontier', 'premium', 128000, 5, 15, ['Chat', 'Vision', 'Tools'], ['multimodal']),
   model('gpt-4o-mini', 'openai', 'OpenAI', 'gpt-4o-mini', 'GPT-4o Mini', 'Fast, cost-effective', 'fast', 'great', 'standard', 128000, 0.15, 0.6, ['High-volume chat', 'Classification'], ['fast']),
@@ -277,12 +282,18 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   model('fireworks-llama', 'fireworks', 'Fireworks', 'accounts/fireworks/models/llama-v3p3-70b-instruct', 'Fireworks Llama 70B', 'Optimized inference', 'fast', 'good', 'standard', 128000, 0.9, 0.9, ['Production', 'Low latency'], []),
 ];
 
+const visibleProviderIds = new Set<string>(PROVIDER_DEFINITIONS.map((p) => p.id));
+
+/** Static model catalog — demo data for static export */
+export const MODEL_CATALOG: ModelCatalogEntry[] = ALL_MODEL_CATALOG.filter((m) =>
+  visibleProviderIds.has(m.providerId),
+);
+
 export class ProviderRegistry {
   private readonly providers: Map<HubProviderId, ProviderDefinition>;
 
   constructor(defs: ProviderDefinition[] = PROVIDER_DEFINITIONS) {
-    const visible = isDevelopmentEnv() ? defs : defs.filter((p) => !p.devOnly);
-    this.providers = new Map(visible.map((p) => [p.id, p]));
+    this.providers = new Map(defs.map((p) => [p.id, p]));
   }
 
   list(): ProviderDefinition[] {
@@ -302,9 +313,7 @@ export class ModelCatalog {
   private readonly models: Map<string, ModelCatalogEntry>;
 
   constructor(entries: ModelCatalogEntry[] = MODEL_CATALOG) {
-    const devOnlyProviders = new Set(PROVIDER_DEFINITIONS.filter((p) => p.devOnly).map((p) => p.id));
-    const visible = isDevelopmentEnv() ? entries : entries.filter((m) => !devOnlyProviders.has(m.providerId));
-    this.models = new Map(visible.map((m) => [m.id, m]));
+    this.models = new Map(entries.map((m) => [m.id, m]));
   }
 
   list(): ModelCatalogEntry[] {
