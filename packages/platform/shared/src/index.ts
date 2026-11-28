@@ -112,7 +112,7 @@ export interface AgentContext {
   cwd: string;
 }
 
-export type ProviderId = 'openai' | 'anthropic' | 'openai-compatible' | 'mistral' | 'local';
+export type ProviderId = 'openai' | 'anthropic' | 'openai-compatible' | 'mistral' | 'local' | 'mock';
 
 export interface ModelConfig {
   provider: ProviderId;
@@ -445,3 +445,9 @@ export type {
   LiveSyncMetrics,
 } from './livesync.js';
 export { LIVESYNC_EVENT_TYPES } from './livesync.js';
+
+export type { AppEnv } from './app-env.js';
+export { getAppEnv, isDevelopmentEnv } from './app-env.js';
+
+export type { WorkspaceSettingsDefaults } from './workspace-defaults.js';
+export { developmentWorkspaceSettings } from './workspace-defaults.js';

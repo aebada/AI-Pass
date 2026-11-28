@@ -28,7 +28,7 @@ import { createToolsRouter } from './routes/tools.js';
 import { createAgentToolBindingsRouter } from './routes/agent-tool-bindings.js';
 import { createKnowledgeBasesRouter } from './routes/knowledge-bases.js';
 import { createAgentKnowledgeBindingsRouter } from './routes/agent-knowledge-bindings.js';
-const PORT = Number(process.env.PORT ?? 4000);
+import { resolveListenPort } from './port.js';
 
 export function createApiServer(): Express {
   const app = express();
@@ -89,7 +89,7 @@ export function createApiServer(): Express {
   return app;
 }
 
-export function startApiServer(port = PORT): Express {
+export function startApiServer(port: number = resolveListenPort()): Express {
   const app = createApiServer();
   app.listen(port, () => {
     console.log(`AI Pass API server listening on http://localhost:${port}`);

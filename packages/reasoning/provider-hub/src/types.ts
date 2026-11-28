@@ -17,9 +17,10 @@ export type HubProviderId =
   | 'huggingface'
   | 'together'
   | 'groq'
-  | 'fireworks';
+  | 'fireworks'
+  | 'mock';
 
-export type AuthMode = 'managed' | 'byok' | 'hybrid';
+export type AuthMode = 'managed' | 'byok' | 'hybrid' | 'none';
 
 export type ModelSpeed = 'fast' | 'balanced' | 'quality';
 export type ModelQuality = 'good' | 'great' | 'frontier';
@@ -67,6 +68,8 @@ export interface ProviderDefinition {
   defaultBaseUrl?: string;
   /** Extra HTTP headers for provider API calls (e.g. OpenRouter attribution). */
   defaultHeaders?: Record<string, string>;
+  /** Only listed when APP_ENV is local or test. */
+  devOnly?: boolean;
 }
 
 export interface CatalogSearchFilters {

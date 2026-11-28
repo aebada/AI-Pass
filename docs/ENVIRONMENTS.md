@@ -14,29 +14,7 @@ reusing it across environments would make staging sessions valid in production.
 
 ## Local development
 
-Start Postgres and apply the schema:
-
-```bash
-docker compose up -d postgres
-cp .env.example .env
-```
-
-Set `BETTER_AUTH_SECRET` in `.env`:
-
-```bash
-openssl rand -base64 32
-```
-
-Then:
-
-```bash
-pnpm --filter @ai-pass/db generate
-pnpm --filter @ai-pass/db migrate
-pnpm --filter @ai-pass/api-server dev
-```
-
-The API listens on port 4000. `pnpm --filter @ai-pass/db studio` opens Prisma
-Studio against the local database.
+See [getting-started/DEVELOPMENT.md](getting-started/DEVELOPMENT.md). Testers without Node use [getting-started/TEST-ENVIRONMENT.md](getting-started/TEST-ENVIRONMENT.md).
 
 ## Required variables
 

@@ -16,10 +16,12 @@
   },
   "scripts": {
   "build": "tsc",
-  "dev": "tsx watch src/index.ts",
+  "dev": "tsx watch src/main.ts",
   "start": "node dist/main.js",
   "typecheck": "tsc --noEmit",
   "test": "vitest run",
+  "seed": "tsx src/seed/run.ts",
+  "seed:dist": "node dist/seed/run.js",
   "clean": "rm -rf dist *.tsbuildinfo"
   },
   "dependencies": {
@@ -31,6 +33,7 @@
     "@ai-pass/shared": "workspace:*",
     "better-auth": "1.7.2",
     "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
     "express": "^4.21.2"
   },
   "devDependencies": {

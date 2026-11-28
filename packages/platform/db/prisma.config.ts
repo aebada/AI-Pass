@@ -5,7 +5,7 @@ import { defineConfig } from 'prisma/config';
 
 // The repository keeps one .env at the root, and the CLI runs from this
 // package. Existing environment variables win, so CI needs no .env file.
-config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../../.env') });
+config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../../../.env') });
 
 const databaseUrl = process.env.DATABASE_URL;
 

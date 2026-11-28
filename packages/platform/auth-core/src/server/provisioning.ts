@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { getPrisma } from '@ai-pass/db';
+import { developmentWorkspaceSettings } from '@ai-pass/shared';
 
 const DEFAULT_WORKSPACE_NAME = 'General';
 const MAX_SLUG_LENGTH = 40;
@@ -99,7 +100,7 @@ export async function provisionOrganization(user: {
     });
 
     await tx.workspaceSettings.create({
-      data: { teamId: team.id, allowedProviders: [] },
+      data: { teamId: team.id, ...(developmentWorkspaceSettings() ?? { allowedProviders: [] }) },
     });
 
     return { organizationId: organization.id, teamId: team.id };

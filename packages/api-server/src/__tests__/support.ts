@@ -1,4 +1,4 @@
-import { getPrisma } from '@ai-pass/db';
+import { assertTestDatabase, getPrisma } from '@ai-pass/db';
 import request from 'supertest';
 import type { Express } from 'express';
 
@@ -25,6 +25,7 @@ const TABLES = [
 ];
 
 export async function resetDatabase(): Promise<void> {
+  assertTestDatabase();
   const quoted = TABLES.map((table) => `"${table}"`).join(', ');
   await getPrisma().$executeRawUnsafe(`TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`);
 }

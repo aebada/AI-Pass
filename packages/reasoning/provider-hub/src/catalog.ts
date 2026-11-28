@@ -1,6 +1,7 @@
+import { isDevelopmentEnv } from '@ai-pass/shared';
 import type { ModelCatalogEntry, ProviderDefinition, HubProviderId } from './types.js';
 
-export const PROVIDER_DEFINITIONS: ProviderDefinition[] = [
+const ALL_PROVIDER_DEFINITIONS: ProviderDefinition[] = [
   {
     id: 'openai',
     name: 'OpenAI',
@@ -177,7 +178,23 @@ export const PROVIDER_DEFINITIONS: ProviderDefinition[] = [
     backendProvider: 'openai-compatible',
     defaultBaseUrl: 'https://api.sambanova.ai/v1',
   },
+  {
+    id: 'mock',
+    name: 'Fake model (local only)',
+    description: 'Instant fixed answers for local development and tests',
+    authModes: ['none'],
+    website: '',
+    supportsStreaming: true,
+    supportsTools: true,
+    backendProvider: 'mock',
+    devOnly: true,
+  },
 ];
+
+/** devOnly providers exist only when APP_ENV is local or test. */
+export const PROVIDER_DEFINITIONS: ProviderDefinition[] = isDevelopmentEnv()
+  ? ALL_PROVIDER_DEFINITIONS
+  : ALL_PROVIDER_DEFINITIONS.filter((p) => !p.devOnly);
 
 function model(
   id: string,
@@ -214,8 +231,8 @@ function model(
   };
 }
 
-/** Static model catalog — demo data for static export */
-export const MODEL_CATALOG: ModelCatalogEntry[] = [
+/** Unfiltered model data; MODEL_CATALOG below applies the devOnly filter. */
+const ALL_MODEL_CATALOG: ModelCatalogEntry[] = [
   model('gpt-5', 'openai', 'OpenAI', 'gpt-5', 'GPT-5', 'Frontier reasoning and coding', 'balanced', 'frontier', 'frontier', 256000, 15, 60, ['Complex reasoning', 'Agent workflows', 'Code generation'], ['flagship']),
   model('gpt-4o', 'openai', 'OpenAI', 'gpt-4o', 'GPT-4o', 'Multimodal flagship', 'balanced', 'frontier', 'premium', 128000, 5, 15, ['Chat', 'Vision', 'Tools'], ['multimodal']),
   model('gpt-4o-mini', 'openai', 'OpenAI', 'gpt-4o-mini', 'GPT-4o Mini', 'Fast, cost-effective', 'fast', 'great', 'standard', 128000, 0.15, 0.6, ['High-volume chat', 'Classification'], ['fast']),
@@ -261,8 +278,16 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
   model('ollama-llama3', 'ollama', 'Ollama', 'llama3.2', 'Ollama Llama 3.2', 'Local offline model', 'fast', 'good', 'free', 128000, 0, 0, ['Privacy', 'Offline'], ['local']),
   model('hf-mistral-7b', 'huggingface', 'HuggingFace', 'mistralai/Mistral-7B-Instruct-v0.3', 'HF Mistral 7B', 'Hosted open model', 'fast', 'good', 'free', 32768, 0.1, 0.1, ['Experiments'], ['open']),
   model('together-llama', 'together', 'Together', 'meta-llama/Llama-3.3-70B-Instruct-Turbo', 'Together Llama 70B', 'Fast open inference', 'fast', 'good', 'standard', 128000, 0.88, 0.88, ['Scale', 'Fine-tunes'], []),
+  model('mock-1', 'mock', 'Fake model', 'mock-1', 'Fake model', 'Deterministic local-only model', 'fast', 'good', 'free', 8192, 0, 0, ['Local development', 'Tests'], ['mock']),
   model('fireworks-llama', 'fireworks', 'Fireworks', 'accounts/fireworks/models/llama-v3p3-70b-instruct', 'Fireworks Llama 70B', 'Optimized inference', 'fast', 'good', 'standard', 128000, 0.9, 0.9, ['Production', 'Low latency'], []),
 ];
+
+const visibleProviderIds = new Set<string>(PROVIDER_DEFINITIONS.map((p) => p.id));
+
+/** Static model catalog — demo data for static export */
+export const MODEL_CATALOG: ModelCatalogEntry[] = ALL_MODEL_CATALOG.filter((m) =>
+  visibleProviderIds.has(m.providerId),
+);
 
 export class ProviderRegistry {
   private readonly providers: Map<HubProviderId, ProviderDefinition>;

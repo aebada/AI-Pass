@@ -4,6 +4,7 @@ import {
   requirePermission,
 } from '@ai-pass/auth-core/server';
 import { getPrisma } from '@ai-pass/db';
+import { developmentWorkspaceSettings } from '@ai-pass/shared';
 import { randomUUID } from 'node:crypto';
 import {
   Router,
@@ -85,11 +86,13 @@ export function createOrganizationRouter(): Router {
         return;
       }
 
+      const defaults = developmentWorkspaceSettings();
       const workspace = await getPrisma().team.create({
         data: {
           id: randomUUID(),
           name,
           organizationId: req.params.organizationId,
+          ...(defaults ? { settings: { create: defaults } } : {}),
         },
       });
 
