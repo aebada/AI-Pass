@@ -31,7 +31,14 @@
     "test": "turbo run test",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test e2e/smoke.spec.ts",
-    "typecheck:ci": "turbo run typecheck --filter=./packages/**"
+    "typecheck:ci": "turbo run typecheck --filter=./packages/**",
+    "dev:all": "turbo run dev --filter=@ai-pass/api-server --filter=@ai-pass/web",
+    "local:setup": "node scripts/local/setup.mjs",
+    "local:doctor": "node scripts/local/doctor.mjs",
+    "local:reset": "node scripts/local/reset.mjs",
+    "local:seed": "pnpm --filter @ai-pass/api-server seed",
+    "local:ollama": "node scripts/local/ollama.mjs",
+    "test:scripts": "node --test scripts/local/lib.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.54.2",

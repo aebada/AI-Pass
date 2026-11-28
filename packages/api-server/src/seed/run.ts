@@ -1,16 +1,7 @@
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import '../load-env.js';
 import { disconnectPrisma } from '@ai-pass/db';
-import { config } from 'dotenv';
 import { LOCAL_SEED_PASSWORD } from '../local-defaults.js';
 import { seedLocalData } from './seed.js';
-
-// Same root .env as main.ts (src/seed and dist/seed are one level deeper, so
-// one more `..`); existing environment variables win.
-config({
-  path: resolve(dirname(fileURLToPath(import.meta.url)), '../../../../.env'),
-  override: false,
-});
 
 try {
   const { created } = await seedLocalData({
