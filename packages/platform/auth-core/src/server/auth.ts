@@ -1,4 +1,5 @@
 import { getPrisma } from '@ai-pass/db';
+import { isDevelopmentEnv } from '@ai-pass/shared';
 import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { betterAuth } from 'better-auth';
 import { organization } from 'better-auth/plugins';
@@ -52,7 +53,7 @@ export function createAuth() {
     rateLimit: {
       // A suite that signs in more than five times a minute would otherwise
       // trip the sign-in limiter and fail for the wrong reason.
-      enabled: process.env.AUTH_DISABLE_RATE_LIMIT !== 'true',
+      enabled: !(process.env.AUTH_DISABLE_RATE_LIMIT === 'true' && isDevelopmentEnv()),
       window: 60,
       max: 100,
       customRules: {

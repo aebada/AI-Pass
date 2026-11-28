@@ -6,5 +6,5 @@
     "composite": true
   },
   "include": ["src"],
-  "references": [{ "path": "../db" }]
+  "references": [{ "path": "../db" }, { "path": "../shared" }]
 }

@@ -16,7 +16,7 @@
   },
   "scripts": {
   "build": "tsc",
-  "dev": "tsx watch src/index.ts",
+  "dev": "tsx watch src/main.ts",
   "start": "node dist/main.js",
   "typecheck": "tsc --noEmit",
   "test": "vitest run",
