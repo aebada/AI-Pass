@@ -445,3 +445,6 @@ export type {
   LiveSyncMetrics,
 } from './livesync.js';
 export { LIVESYNC_EVENT_TYPES } from './livesync.js';
+
+export type { AppEnv } from './app-env.js';
+export { getAppEnv, isDevelopmentEnv } from './app-env.js';
