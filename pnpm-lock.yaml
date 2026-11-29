@@ -149,9 +149,6 @@ importers:
       '@ai-pass/governance':
         specifier: workspace:*
         version: link:../../packages/governance
-      '@ai-pass/hospital-twin':
-        specifier: workspace:*
-        version: link:../../packages/hospital-twin
       '@ai-pass/indexer':
         specifier: workspace:*
         version: link:../../packages/indexer

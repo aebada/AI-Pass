@@ -14,13 +14,6 @@ const PRODUCTS = [
     href: '/workspace/lifecycle',
   },
   {
-    id: 'hospital-pack',
-    name: 'Hospital Sector Pack',
-    status: 'Live',
-    copy: 'Capacity, ED, supply, equipment, and staffing KPIs with synthetic demo hospital.',
-    href: '/workspace/hospital-twin',
-  },
-  {
     id: 'ops-reality',
     name: 'Ops Reality datasets',
     status: 'Live',

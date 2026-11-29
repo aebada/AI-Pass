@@ -1,10 +1,10 @@
 # Hospital Sector Pack (`hospital` v0.1.0)
 
-Companion to the Command Center requirements. Implementation: `@ai-pass/hospital-twin`.
+Companion to the Command Center requirements. Implementation library: `@ai-pass/hospital-twin`.
 
-- Workspace Command Center: `/workspace/hospital-twin`
-- Marketing: `/hospital-twin`
-- Synthetic banner on every screen (HR-9). Not clinical decision support (HR-10).
+**Not currently offered in the AI-Pass product UI** (workspace nav, Solutions, or Data Products). The package remains available for pack/engine work.
+
+- Synthetic banner on every screen when enabled (HR-9). Not clinical decision support (HR-10).
 - Pseudonymous patient tokens only (HR-4).
 
 ## Contents

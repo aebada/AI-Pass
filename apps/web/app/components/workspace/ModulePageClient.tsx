@@ -17,7 +17,6 @@ export interface ModulePageClientProps {
 
 /** Modules with a real dedicated workspace page — never soft-link to self. */
 const DEDICATED_WORKSPACE_MODULES = new Set([
-  'hospital-twin',
   'lifecycle',
   'twin-autopilot',
   'data-products',
@@ -40,9 +39,7 @@ export function ModulePageClient({
       ? legacyRoute.endsWith('/')
         ? legacyRoute
         : `${legacyRoute}/`
-      : moduleId === 'hospital-twin'
-        ? '/hospital-twin/'
-        : null;
+      : null;
 
   // If a dedicated page exists but the stub shell was served (stale CDN / overwrite),
   // hard-reload once with a cache buster so Hostinger picks up DirectoryIndex content.

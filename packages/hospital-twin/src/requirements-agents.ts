@@ -1,5 +1,6 @@
 /**
  * Development / QA agents that verify Hospital Sector Pack + Auth requirements.
+ * Product UI (workspace/hospital-twin, /hospital-twin, nav) removed from AI-Pass solution surface.
  * Run via: pnpm --filter @ai-pass/hospital-twin exec tsx src/requirements-agents.ts
  */
 import { existsSync, readFileSync } from 'node:fs';
