@@ -24,7 +24,10 @@ export function WorkspaceLayoutClient({
   const router = useRouter();
   const { user, resolvedTheme, setTheme } = useApp();
   const [collapsed, setCollapsed] = useState(false);
-  const navItems = buildWorkspaceNav();
+  // Defensive filter — Hospital Twin is retired from the product surface.
+  const navItems = buildWorkspaceNav().filter(
+    (item) => item.id !== 'hospital-twin' && !item.route?.includes('hospital-twin'),
+  );
 
   const planLabel = user?.plan === 'pro'
     ? 'Professional'
