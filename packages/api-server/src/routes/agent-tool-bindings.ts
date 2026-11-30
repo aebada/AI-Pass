@@ -33,18 +33,16 @@ function conflict(res: Response, message: string): void {
   res.status(409).json({ error: { code: 'conflict', message } });
 }
 
-/**
- * KNOWN GAP, not a guess: there is no Agent/AgentVersion model in the schema
- * yet (a parallel Sprint 2 track). Until it lands, agentId is accepted as an
- * opaque string with no existence or workspace-scope check — this route
- * cannot yet verify "the agent belongs to this workspace" or "the caller may
- * configure this specific agent" beyond the generic tool:update permission
- * on the workspace. Close this gap in the same change that adds the real
- * relation: look up the agent, 404 if agentId does not resolve or its
- * teamId !== workspaceId, before any binding logic below runs.
- */
-async function assertAgentInWorkspace(_agentId: string, _workspaceId: string): Promise<boolean> {
-  return true;
+async function findAgentInWorkspace(
+  agentId: string,
+  workspaceId: string,
+  organizationId: string | null | undefined,
+): Promise<{ status: string } | null> {
+  if (!organizationId) return null;
+  return getPrisma().agent.findFirst({
+    where: { id: agentId, workspaceId, organizationId },
+    select: { status: true },
+  });
 }
 
 export function createAgentToolBindingsRouter(): Router {
@@ -56,7 +54,11 @@ export function createAgentToolBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ tool: ['list'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      if (!(await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      ))) {
         notFound(res, 'Agent not found');
         return;
       }
@@ -77,8 +79,17 @@ export function createAgentToolBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ tool: ['update'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      const agent = await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      );
+      if (!agent) {
         notFound(res, 'Agent not found');
+        return;
+      }
+      if (agent.status === 'archived') {
+        conflict(res, 'agent is archived and can no longer be modified');
         return;
       }
 
@@ -124,8 +135,17 @@ export function createAgentToolBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ tool: ['update'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      const agent = await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      );
+      if (!agent) {
         notFound(res, 'Agent not found');
+        return;
+      }
+      if (agent.status === 'archived') {
+        conflict(res, 'agent is archived and can no longer be modified');
         return;
       }
 
@@ -160,8 +180,17 @@ export function createAgentToolBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ tool: ['update'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      const agent = await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      );
+      if (!agent) {
         notFound(res, 'Agent not found');
+        return;
+      }
+      if (agent.status === 'archived') {
+        conflict(res, 'agent is archived and can no longer be modified');
         return;
       }
 

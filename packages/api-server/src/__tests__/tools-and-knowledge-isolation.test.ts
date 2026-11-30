@@ -45,6 +45,18 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
     sourceType: 'placeholder',
   };
 
+  async function createAgentForWorkspace(
+    agent: ReturnType<typeof agentFor>,
+    organizationId: string,
+    workspaceId: string,
+  ): Promise<string> {
+    const response = await agent
+      .post(`/api/v1/organizations/${organizationId}/workspaces/${workspaceId}/agents`)
+      .send({ name: 'Test Agent' });
+    expect(response.status).toBe(201);
+    return response.body.id as string;
+  }
+
   describe('role permissions within a workspace', () => {
     it('lets the owner create a tool and a member list it but not create one', async () => {
       const { agent, me } = await signedInAgent(app, 'owner@example.com');
@@ -117,6 +129,7 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
     it('cannot bind another workspace\'s tool to an agent', async () => {
       const owner = await signedInAgent(app, 'multi-workspace-owner@example.com');
       const workspaceA = owner.me.workspaces[0]!.id;
+      const agentId = await createAgentForWorkspace(owner.agent, owner.me.organizationId!, workspaceA);
 
       const secondWorkspace = await owner.agent
         .post(`/api/v1/organizations/${owner.me.organizationId}/workspaces`)
@@ -128,7 +141,6 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
         .send(VALID_TOOL);
       const toolId = toolInB.body.tool.id as string;
 
-      const agentId = randomUUID();
       const res = await owner.agent
         .post(`/api/v1/workspaces/${workspaceA}/agents/${agentId}/tools`)
         .send({ toolId });
@@ -141,6 +153,7 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
     it('cannot bind another workspace\'s knowledge base to an agent', async () => {
       const owner = await signedInAgent(app, 'multi-workspace-kb-owner@example.com');
       const workspaceA = owner.me.workspaces[0]!.id;
+      const agentId = await createAgentForWorkspace(owner.agent, owner.me.organizationId!, workspaceA);
 
       const secondWorkspace = await owner.agent
         .post(`/api/v1/organizations/${owner.me.organizationId}/workspaces`)
@@ -152,7 +165,6 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
         .send({ ...VALID_KB, status: 'ACTIVE' });
       const knowledgeBaseId = kbInB.body.knowledgeBase.id as string;
 
-      const agentId = randomUUID();
       const res = await owner.agent
         .post(`/api/v1/workspaces/${workspaceA}/agents/${agentId}/knowledge-bases`)
         .send({ knowledgeBaseId });
@@ -168,7 +180,7 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
 
       const tool = await agent.post(`/api/v1/workspaces/${workspaceId}/tools`).send(VALID_TOOL);
       const toolId = tool.body.tool.id as string;
-      const agentId = randomUUID();
+      const agentId = await createAgentForWorkspace(agent, me.organizationId!, workspaceId);
 
       const first = await agent
         .post(`/api/v1/workspaces/${workspaceId}/agents/${agentId}/tools`)
@@ -189,7 +201,7 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
         .post(`/api/v1/workspaces/${workspaceId}/knowledge-bases`)
         .send({ ...VALID_KB, status: 'ACTIVE' });
       const knowledgeBaseId = kb.body.knowledgeBase.id as string;
-      const agentId = randomUUID();
+      const agentId = await createAgentForWorkspace(agent, me.organizationId!, workspaceId);
 
       const first = await agent
         .post(`/api/v1/workspaces/${workspaceId}/agents/${agentId}/knowledge-bases`)
@@ -210,8 +222,9 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
       const toolId = tool.body.tool.id as string;
       await agent.post(`/api/v1/workspaces/${workspaceId}/tools/${toolId}/disable`);
 
+      const agentId = await createAgentForWorkspace(agent, me.organizationId!, workspaceId);
       const res = await agent
-        .post(`/api/v1/workspaces/${workspaceId}/agents/${randomUUID()}/tools`)
+        .post(`/api/v1/workspaces/${workspaceId}/agents/${agentId}/tools`)
         .send({ toolId });
 
       expect(res.status).toBe(409);
@@ -225,22 +238,20 @@ describe.skipIf(!hasDatabase)('tool and knowledge base isolation', () => {
       const kb = await agent.post(`/api/v1/workspaces/${workspaceId}/knowledge-bases`).send(VALID_KB);
       const knowledgeBaseId = kb.body.knowledgeBase.id as string;
 
+      const agentId = await createAgentForWorkspace(agent, me.organizationId!, workspaceId);
       const res = await agent
-        .post(`/api/v1/workspaces/${workspaceId}/agents/${randomUUID()}/knowledge-bases`)
+        .post(`/api/v1/workspaces/${workspaceId}/agents/${agentId}/knowledge-bases`)
         .send({ knowledgeBaseId });
 
       expect(res.status).toBe(409);
     });
 
     it('excludes a disabled binding\'s tool state from what a runtime reader would see as usable', async () => {
-      // There is no runtime-loader endpoint yet (depends on Arash's
-      // Agent/AgentVersion + publish mechanism). This asserts the one thing
-      // that IS implemented now: an agent's binding list surfaces the tool's
-      // live enabled state, so a future loader can filter on it without a
-      // second query.
+      // Runtime loading is separate; binding reads expose each tool's current
+      // enabled state so the loader can filter without a second query.
       const { agent, me } = await signedInAgent(app, 'binding-state@example.com');
       const workspaceId = me.workspaces[0]!.id;
-      const agentId = randomUUID();
+      const agentId = await createAgentForWorkspace(agent, me.organizationId!, workspaceId);
 
       const tool = await agent.post(`/api/v1/workspaces/${workspaceId}/tools`).send(VALID_TOOL);
       const toolId = tool.body.tool.id as string;

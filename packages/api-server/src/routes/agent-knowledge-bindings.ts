@@ -33,14 +33,16 @@ function conflict(res: Response, message: string): void {
   res.status(409).json({ error: { code: 'conflict', message } });
 }
 
-/**
- * Same known gap as agent-tool-bindings.ts: no Agent/AgentVersion model
- * exists yet, so agentId is an opaque string with no existence or
- * workspace-scope check. Close this in the same change that adds the real
- * relation.
- */
-async function assertAgentInWorkspace(_agentId: string, _workspaceId: string): Promise<boolean> {
-  return true;
+async function findAgentInWorkspace(
+  agentId: string,
+  workspaceId: string,
+  organizationId: string | null | undefined,
+): Promise<{ status: string } | null> {
+  if (!organizationId) return null;
+  return getPrisma().agent.findFirst({
+    where: { id: agentId, workspaceId, organizationId },
+    select: { status: true },
+  });
 }
 
 export function createAgentKnowledgeBindingsRouter(): Router {
@@ -52,7 +54,11 @@ export function createAgentKnowledgeBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ knowledgeBase: ['list'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      if (!(await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      ))) {
         notFound(res, 'Agent not found');
         return;
       }
@@ -73,8 +79,17 @@ export function createAgentKnowledgeBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ knowledgeBase: ['update'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      const agent = await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      );
+      if (!agent) {
         notFound(res, 'Agent not found');
+        return;
+      }
+      if (agent.status === 'archived') {
+        conflict(res, 'agent is archived and can no longer be modified');
         return;
       }
 
@@ -123,8 +138,17 @@ export function createAgentKnowledgeBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ knowledgeBase: ['update'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      const agent = await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      );
+      if (!agent) {
         notFound(res, 'Agent not found');
+        return;
+      }
+      if (agent.status === 'archived') {
+        conflict(res, 'agent is archived and can no longer be modified');
         return;
       }
 
@@ -164,8 +188,17 @@ export function createAgentKnowledgeBindingsRouter(): Router {
     requireWorkspace(),
     requirePermission({ knowledgeBase: ['update'] }),
     wrap(async (req, res) => {
-      if (!(await assertAgentInWorkspace(req.params.agentId!, req.params.workspaceId!))) {
+      const agent = await findAgentInWorkspace(
+        req.params.agentId!,
+        req.params.workspaceId!,
+        req.auth?.organizationId,
+      );
+      if (!agent) {
         notFound(res, 'Agent not found');
+        return;
+      }
+      if (agent.status === 'archived') {
+        conflict(res, 'agent is archived and can no longer be modified');
         return;
       }
 

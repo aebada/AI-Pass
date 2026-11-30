@@ -25,6 +25,7 @@ async function counts() {
     team: await prisma.team.count(),
     tool: await prisma.tool.count(),
     knowledgeBase: await prisma.knowledgeBase.count(),
+    agent: await prisma.agent.count(),
   };
 }
 
@@ -63,6 +64,7 @@ describe.skipIf(!hasDatabase)('local seed', () => {
       workspaces: 3,
       tools: 4,
       knowledgeBases: 4,
+      agents: 1,
     });
   });
 
@@ -78,6 +80,7 @@ describe.skipIf(!hasDatabase)('local seed', () => {
       workspaces: 0,
       tools: 0,
       knowledgeBases: 0,
+      agents: 0,
     });
     expect(await counts()).toEqual(before);
   });
@@ -95,6 +98,17 @@ describe.skipIf(!hasDatabase)('local seed', () => {
     expect(await prisma.tool.count({ where: { slug: 'issue-refund' } })).toBe(1);
     const row = await prisma.member.findFirstOrThrow({ where: { userId: member.id } });
     expect(row.role).toBe('admin');
+  });
+
+  it('creates a draft Customer Support Agent in the Acme Support workspace', async () => {
+    await seedLocalData({ password: SEED_PASSWORD });
+    const prisma = getPrisma();
+    const support = await prisma.team.findFirstOrThrow({ where: { name: 'Support' } });
+
+    const agents = await prisma.agent.findMany({ where: { workspaceId: support.id } });
+
+    expect(agents.map((a) => [a.slug, a.status])).toEqual([['customer-support-agent', 'draft']]);
+    expect(await prisma.agentVersion.count({ where: { agentId: agents[0]!.id } })).toBe(1);
   });
 
   it('applies the default workspace settings to every workspace', async () => {
@@ -160,6 +174,7 @@ describe.skipIf(!hasDatabase)('local seed', () => {
       team: 0,
       tool: 0,
       knowledgeBase: 0,
+      agent: 0,
     });
   });
 

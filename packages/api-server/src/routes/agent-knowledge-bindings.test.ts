@@ -3,6 +3,7 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const knowledgeBaseFindUnique = vi.fn();
+const agentFindFirst = vi.fn();
 const bindingFindUnique = vi.fn();
 const bindingFindMany = vi.fn();
 const bindingCreate = vi.fn();
@@ -11,6 +12,7 @@ const bindingDelete = vi.fn();
 
 vi.mock('@ai-pass/db', () => ({
   getPrisma: () => ({
+    agent: { findFirst: agentFindFirst },
     knowledgeBase: { findUnique: knowledgeBaseFindUnique },
     agentKnowledgeBinding: {
       findUnique: bindingFindUnique,
@@ -70,6 +72,31 @@ function createTestApp() {
 describe('agent-knowledge binding routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    agentFindFirst.mockResolvedValue({ status: 'draft' });
+  });
+
+  it('404s when the agent does not belong to the workspace', async () => {
+    agentFindFirst.mockResolvedValue(null);
+
+    const res = await request(createTestApp())
+      .post('/api/v1/workspaces/ws-a/agents/agent-1/knowledge-bases')
+      .set('x-test-role', 'owner')
+      .send({ knowledgeBaseId: 'kb-1' });
+
+    expect(res.status).toBe(404);
+    expect(knowledgeBaseFindUnique).not.toHaveBeenCalled();
+  });
+
+  it('rejects binding knowledge bases to an archived agent', async () => {
+    agentFindFirst.mockResolvedValue({ status: 'archived' });
+
+    const res = await request(createTestApp())
+      .post('/api/v1/workspaces/ws-a/agents/agent-1/knowledge-bases')
+      .set('x-test-role', 'owner')
+      .send({ knowledgeBaseId: 'kb-1' });
+
+    expect(res.status).toBe(409);
+    expect(knowledgeBaseFindUnique).not.toHaveBeenCalled();
   });
 
   it('denies MEMBER from binding a knowledge base', async () => {

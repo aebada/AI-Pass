@@ -53,6 +53,11 @@ const MATRIX: MatrixEntry[] = [
   { resource: 'knowledgeBase', action: 'update', allowed: ['owner', 'admin'] },
   { resource: 'knowledgeBase', action: 'list', allowed: ['owner', 'admin', 'member'] },
   { resource: 'knowledgeBase', action: 'archive', allowed: ['owner', 'admin'] },
+  { resource: 'agent', action: 'create', allowed: ['owner', 'admin'] },
+  { resource: 'agent', action: 'read', allowed: ['owner', 'admin', 'member'] },
+  { resource: 'agent', action: 'update', allowed: ['owner', 'admin'] },
+  { resource: 'agent', action: 'publish', allowed: ['owner', 'admin'] },
+  { resource: 'agent', action: 'archive', allowed: ['owner', 'admin'] },
 ];
 
 function can(role: RoleName, resource: string, action: string): boolean {

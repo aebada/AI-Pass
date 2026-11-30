@@ -27,6 +27,8 @@ model User {
   teamMemberships       TeamMember[]
   sentInvitations       Invitation[]
   createdKnowledgeBases KnowledgeBase[]
+  createdAgents         Agent[]        @relation("AgentCreator")
+  createdAgentVersions  AgentVersion[] @relation("AgentVersionCreator")
 
   @@map("user")
 }
@@ -96,6 +98,7 @@ model Organization {
   members     Member[]
   invitations Invitation[]
   teams       Team[]
+  agents      Agent[]
 
   @@map("organization")
 }
@@ -140,6 +143,7 @@ model Team {
   id             String    @id
   name           String
   memberCount    Int       @default(0)
+  isArchived     Boolean   @default(false)
   organizationId String
   createdAt      DateTime  @default(now())
   updatedAt      DateTime? @updatedAt
@@ -149,6 +153,7 @@ model Team {
   settings       WorkspaceSettings?
   tools          Tool[]
   knowledgeBases KnowledgeBase[]
+  agents         Agent[]
 
   @@index([organizationId])
   @@map("team")
@@ -231,10 +236,7 @@ model Tool {
   @@map("tool")
 }
 
-/// Connects one agent to one tool. No @relation to an agent model yet — the
-/// Agent/AgentVersion schema (a parallel Sprint 2 track) had not landed as of
-/// this migration. agentId is a soft reference: add the real @relation and a
-/// follow-up migration once that model exists.
+/// Connects one agent to one tool.
 model AgentToolBinding {
   id        String   @id
   agentId   String
@@ -242,7 +244,8 @@ model AgentToolBinding {
   enabled   Boolean  @default(true)
   createdAt DateTime @default(now())
 
-  tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  tool  Tool  @relation(fields: [toolId], references: [id], onDelete: Cascade)
 
   @@unique([agentId, toolId])
   @@index([agentId])
@@ -278,8 +281,7 @@ model KnowledgeBase {
   @@map("knowledge_base")
 }
 
-/// Connects one agent to one knowledge base. Same soft-reference caveat on
-/// agentId as AgentToolBinding.
+/// Connects one agent to one knowledge base.
 model AgentKnowledgeBinding {
   id              String   @id
   agentId         String
@@ -287,10 +289,65 @@ model AgentKnowledgeBinding {
   enabled         Boolean  @default(true)
   createdAt       DateTime @default(now())
 
+  agent         Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
   knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
 
   @@unique([agentId, knowledgeBaseId])
   @@index([agentId])
   @@index([knowledgeBaseId])
   @@map("agent_knowledge_binding")
+}
+
+model Agent {
+  id                String    @id
+  organizationId    String
+  workspaceId       String
+  name              String    @db.VarChar(120)
+  slug              String    @db.VarChar(140)
+  description       String?   @db.Text
+  status            String    @default("draft")
+  currentVersionId  String?
+  createdById       String?
+  archivedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now()) @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace    Team         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  currentVersion    AgentVersion?              @relation("AgentCurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
+  createdBy         User?                       @relation("AgentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  versions          AgentVersion[]              @relation("AgentVersions")
+  toolBindings      AgentToolBinding[]
+  knowledgeBindings AgentKnowledgeBinding[]
+
+  @@unique([workspaceId, slug])
+  @@index([organizationId])
+  @@index([workspaceId])
+  @@index([organizationId, workspaceId, status])
+  @@map("agent")
+}
+
+model AgentVersion {
+  id                    String    @id
+  agentId               String
+  versionNumber         Int?
+  systemPrompt          String?   @db.Text
+  providerId            String?   @db.VarChar(64)
+  modelId               String?   @db.VarChar(128)
+  generationSettings    Json      @default("{}")
+  toolBindings          Json      @default("[]")
+  knowledgeBaseBindings Json      @default("[]")
+  changeNote            String?   @db.VarChar(500)
+  createdById           String?
+  publishedAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now()) @updatedAt
+
+  agent      Agent   @relation("AgentVersions", fields: [agentId], references: [id], onDelete: Cascade)
+  currentFor Agent[] @relation("AgentCurrentVersion")
+  createdBy  User?   @relation("AgentVersionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([agentId, versionNumber])
+  @@index([agentId])
+  @@map("agent_version")
 }

@@ -81,6 +81,7 @@ Typical capabilities:
 - View allowed providers
 - Invoke AI models
 - Access workspaces they belong to
+- Read agents in those workspaces
 
 Members cannot:
 
@@ -101,7 +102,7 @@ AI-Pass uses Better Auth's organization access-control system.
 
 Permission definitions are located in:
 
-`packages/auth-core/src/server/permissions.ts`
+`packages/platform/auth-core/src/server/permissions.ts`
 
 Examples:
 
@@ -124,6 +125,11 @@ Examples:
 - `billing:view`
 - `billing:manage`
 - `audit:view`
+- `agent:read`
+- `agent:create`
+- `agent:update`
+- `agent:publish`
+- `agent:archive`
 
 The Better Auth resource name `team` represents an AI-Pass workspace.
 

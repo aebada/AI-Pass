@@ -3,6 +3,7 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const toolFindUnique = vi.fn();
+const agentFindFirst = vi.fn();
 const bindingFindUnique = vi.fn();
 const bindingFindMany = vi.fn();
 const bindingCreate = vi.fn();
@@ -11,6 +12,7 @@ const bindingDelete = vi.fn();
 
 vi.mock('@ai-pass/db', () => ({
   getPrisma: () => ({
+    agent: { findFirst: agentFindFirst },
     tool: { findUnique: toolFindUnique },
     agentToolBinding: {
       findUnique: bindingFindUnique,
@@ -70,6 +72,31 @@ function createTestApp() {
 describe('agent-tool binding routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    agentFindFirst.mockResolvedValue({ status: 'draft' });
+  });
+
+  it('404s when the agent does not belong to the workspace', async () => {
+    agentFindFirst.mockResolvedValue(null);
+
+    const res = await request(createTestApp())
+      .post('/api/v1/workspaces/ws-a/agents/agent-1/tools')
+      .set('x-test-role', 'owner')
+      .send({ toolId: 'tool-1' });
+
+    expect(res.status).toBe(404);
+    expect(toolFindUnique).not.toHaveBeenCalled();
+  });
+
+  it('rejects binding tools to an archived agent', async () => {
+    agentFindFirst.mockResolvedValue({ status: 'archived' });
+
+    const res = await request(createTestApp())
+      .post('/api/v1/workspaces/ws-a/agents/agent-1/tools')
+      .set('x-test-role', 'owner')
+      .send({ toolId: 'tool-1' });
+
+    expect(res.status).toBe(409);
+    expect(toolFindUnique).not.toHaveBeenCalled();
   });
 
   it('denies MEMBER from binding a tool', async () => {

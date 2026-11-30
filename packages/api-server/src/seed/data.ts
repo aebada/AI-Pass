@@ -28,12 +28,14 @@ export interface SeedWorkspace {
   members: string[];
   tools: SeedTool[];
   knowledgeBases: SeedKnowledgeBase[];
+  /** Slugs of agent templates (see agent-templates.ts) to create as draft agents. */
+  agents: string[];
 }
 
 export interface SeedOrganization {
   name: string;
   slug: string;
-  /** Email of the user recorded as creator of the knowledge bases. */
+  /** Email of the user recorded as creator of the knowledge bases and agents. */
   knowledgeBaseCreator: string;
   members: Array<{ email: string; role: OrgRole }>;
   workspaces: SeedWorkspace[];
@@ -101,12 +103,14 @@ export const SEED_ORGANIZATIONS: SeedOrganization[] = [
           { name: 'Return policy drafts', description: 'Drafts awaiting review.', status: 'PENDING' },
           { name: 'Old FAQ', description: 'Retired FAQ content.', status: 'ARCHIVED' },
         ],
+        agents: ['customer-support-agent'],
       },
       {
         name: 'Finance',
         members: ['owner@acme.test', 'admin@acme.test'],
         tools: [],
         knowledgeBases: [],
+        agents: [],
       },
     ],
   },
@@ -139,6 +143,7 @@ export const SEED_ORGANIZATIONS: SeedOrganization[] = [
         knowledgeBases: [
           { name: 'Warehouse manual', description: 'Warehouse procedures.', status: 'ACTIVE' },
         ],
+        agents: [],
       },
     ],
   },

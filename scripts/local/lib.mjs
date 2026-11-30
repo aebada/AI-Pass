@@ -187,10 +187,13 @@ export function databaseExists(name) {
   return result.ok && result.stdout.trim() === '1';
 }
 
+// On first start the Postgres image runs its init scripts on a temporary server
+// that only listens on the Unix socket, then restarts. Checking over TCP waits
+// for the real server, so the next command doesn't hit the restart.
 export async function waitForPostgres(timeoutMs = 60_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (docker(['compose', 'exec', '-T', 'postgres', 'pg_isready', '-U', 'aipass']).ok) return true;
+    if (docker(['compose', 'exec', '-T', 'postgres', 'pg_isready', '-h', '127.0.0.1', '-U', 'aipass']).ok) return true;
     await new Promise((r) => setTimeout(r, 1000));
   }
   return false;

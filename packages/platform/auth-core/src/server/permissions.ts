@@ -18,6 +18,7 @@ export const statement = {
   audit: ['view'],
   tool: ['create', 'update', 'list'],
   knowledgeBase: ['create', 'update', 'list', 'archive'],
+  agent: ['create', 'read', 'update', 'publish', 'archive'],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -31,6 +32,7 @@ export const owner = ac.newRole({
   audit: ['view'],
   tool: ['create', 'update', 'list'],
   knowledgeBase: ['create', 'update', 'list', 'archive'],
+  agent: ['create', 'read', 'update', 'publish', 'archive'],
 });
 
 export const admin = ac.newRole({
@@ -42,6 +44,7 @@ export const admin = ac.newRole({
   audit: ['view'],
   tool: ['create', 'update', 'list'],
   knowledgeBase: ['create', 'update', 'list', 'archive'],
+  agent: ['create', 'read', 'update', 'publish', 'archive'],
 });
 
 export const member = ac.newRole({
@@ -50,6 +53,7 @@ export const member = ac.newRole({
   model: ['invoke'],
   tool: ['list'],
   knowledgeBase: ['list'],
+  agent: ['read'],
 });
 
 export const roles = { owner, admin, member };

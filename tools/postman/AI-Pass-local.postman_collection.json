@@ -962,6 +962,51 @@
       "name": "Agent bindings",
       "item": [
         {
+          "name": "List agents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const agents = pm.response.json();",
+                  "const seeded = agents.find(function (a) { return a.slug === \"customer-support-agent\"; });",
+                  "pm.test(\"Seeded Customer Support Agent present\", function () { pm.expect(seeded, \"run pnpm local:seed\").to.be.an(\"object\"); });",
+                  "if (seeded) { pm.environment.set(\"agentId\", seeded.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/{{organizationId}}/workspaces/{{workspaceId}}/agents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organizationId}}",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists the agents in the Support workspace and saves the id of the seeded Customer Support Agent to `agentId`, which the binding requests below use."
+          },
+          "response": []
+        },
+        {
           "name": "List agent tool bindings",
           "event": [
             {
@@ -1000,7 +1045,7 @@
                 "tools"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists tools bound to the placeholder agent. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`."
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists tools bound to the agent. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
           },
           "response": []
         },
@@ -1046,7 +1091,7 @@
                 "tools"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Binds the tool created in the Tools folder (run that folder first). The tool must be enabled. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`.",
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Binds the tool created in the Tools folder (run that folder first). The tool must be enabled. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"toolId\": \"{{createdToolId}}\"\n}",
@@ -1104,7 +1149,7 @@
                 "{{createdToolId}}"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Disables the binding. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`.",
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Disables the binding. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"enabled\": false\n}",
@@ -1155,7 +1200,7 @@
                 "{{createdToolId}}"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Removes the binding. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`."
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Removes the binding. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
           },
           "response": []
         },
@@ -1198,7 +1243,7 @@
                 "knowledge-bases"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists knowledge bases bound to the placeholder agent. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`."
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists knowledge bases bound to the agent. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
           },
           "response": []
         },
@@ -1244,7 +1289,7 @@
                 "knowledge-bases"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Binds the seeded ACTIVE \"Help center articles\" knowledge base (run \"List knowledge bases\" first). Only ACTIVE knowledge bases can be bound; the PENDING and ARCHIVED ones return 409. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`.",
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Binds the seeded ACTIVE \"Help center articles\" knowledge base (run \"List knowledge bases\" first). Only ACTIVE knowledge bases can be bound; the PENDING and ARCHIVED ones return 409. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"knowledgeBaseId\": \"{{seedKnowledgeBaseId}}\"\n}",
@@ -1302,7 +1347,7 @@
                 "{{seedKnowledgeBaseId}}"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Disables the binding. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`.",
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Disables the binding. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"enabled\": false\n}",
@@ -1353,7 +1398,7 @@
                 "{{seedKnowledgeBaseId}}"
               ]
             },
-            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Removes the binding, so the folder can be re-run. Agent bindings accept any agentId for now (no Agent table yet), so the collection uses the placeholder `demo-agent`."
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Removes the binding, so the folder can be re-run. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
           },
           "response": []
         }

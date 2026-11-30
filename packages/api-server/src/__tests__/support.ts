@@ -8,6 +8,8 @@ export const PASSWORD = 'correct-horse-battery-staple';
 // added one from being silently left behind between tests.
 const TABLES = [
   'audit_log',
+  'agent_version',
+  'agent',
   'agent_knowledge_binding',
   'agent_tool_binding',
   'knowledge_base',

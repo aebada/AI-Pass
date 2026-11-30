@@ -20,6 +20,7 @@ try {
   console.log(`workspaces created: ${created.workspaces}`);
   console.log(`tools created: ${created.tools}`);
   console.log(`knowledge bases created: ${created.knowledgeBases}`);
+  console.log(`agents created: ${created.agents}`);
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

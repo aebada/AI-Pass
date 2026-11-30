@@ -99,6 +99,26 @@ Input → Planning → Skill Selection → Execution → Evaluation → Output �
 | GET | `/api/v1/agents/monitoring` | Health and metrics snapshot |
 | GET | `/api/v1/agents/analytics` | Analytics summary + listings |
 
+### Current TypeScript Agent API
+
+The API server exposes workspace-scoped agent management at:
+
+`/api/v1/organizations/{organizationId}/workspaces/{workspaceId}/agents`
+
+It supports create, list, read, metadata update, soft archive, draft read/update,
+publish, version history, version reads, and restoring a published snapshot into
+the editable draft. Publishing creates a new immutable version; restoring does
+not change the currently published version. Draft configuration rejects unknown
+fields and credentials, validates provider/model/settings/bindings, and requires
+`system_prompt`, `provider_id`, and `model_id` before publishing.
+
+Owners and admins can create, update, publish, and archive agents. Members can
+read agents. Every route verifies the active organization and workspace scope.
+Agent creation is blocked for archived workspaces.
+Reusable workspace templates are provided by
+`bootstrapAgentTemplates` in `packages/api-server/src/seed/agent-templates.ts`.
+Run `pnpm --filter @ai-pass/api-server run seed:agent-templates -- --organization-id <id> --workspace-id <id> --created-by <user-id>` to seed them into a workspace. The user must be a member of the organization. The local seed (`pnpm local:seed`) already creates the Customer Support Agent in the Acme Support workspace.
+
 ## Seed Data
 
 - **8 demo agents**: Invoice Extraction, Fraud Detection, Procurement Evaluator, Support Intent Router, Compliance Copilot, Research Analyst, Workflow Automation, Document Analysis

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { getAuth } from '@ai-pass/auth-core/server';
 import { getPrisma } from '@ai-pass/db';
 import { developmentWorkspaceSettings, isDevelopmentEnv } from '@ai-pass/shared';
+import { AgentService } from '../services/agents.js';
+import { AGENT_TEMPLATES } from './agent-templates.js';
 import { SEED_ORGANIZATIONS, SEED_USERS } from './data.js';
 
 export interface SeedResult {
@@ -11,6 +13,7 @@ export interface SeedResult {
     workspaces: number;
     tools: number;
     knowledgeBases: number;
+    agents: number;
   };
 }
 
@@ -26,7 +29,8 @@ export async function seedLocalData(options: { password: string }): Promise<Seed
   }
 
   const prisma = getPrisma();
-  const created = { users: 0, organizations: 0, workspaces: 0, tools: 0, knowledgeBases: 0 };
+  const created = { users: 0, organizations: 0, workspaces: 0, tools: 0, knowledgeBases: 0, agents: 0 };
+  const agentService = new AgentService();
 
   const userIds = new Map<string, string>();
   for (const seedUser of SEED_USERS) {
@@ -148,6 +152,21 @@ export async function seedLocalData(options: { password: string }): Promise<Seed
             },
           });
           created.knowledgeBases += 1;
+        }
+      }
+
+      for (const slug of seedWorkspace.agents) {
+        const existing = await prisma.agent.findFirst({ where: { workspaceId: team.id, slug } });
+        if (!existing) {
+          const template = AGENT_TEMPLATES.find((candidate) => candidate.slug === slug);
+          if (!template) throw new Error(`Seed references unknown agent template ${slug}`);
+          await agentService.create(
+            organization.id,
+            team.id,
+            userId(seedOrg.knowledgeBaseCreator),
+            template,
+          );
+          created.agents += 1;
         }
       }
     }

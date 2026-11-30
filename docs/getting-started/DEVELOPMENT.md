@@ -91,7 +91,7 @@ All accounts share one password, `SEED_PASSWORD` (default `local-test-password-2
 | Globex Test Co | `owner@globex.test` | owner | Operations |
 | Globex Test Co | `member@globex.test` | member | Operations |
 
-The Support workspace has three tools (`look-up-order`, `issue-refund`, and `legacy-crm-export`, which is disabled) and three knowledge bases (active, pending and archived). Operations has the tool `check-shipment` and one knowledge base.
+The Support workspace has three tools (`look-up-order`, `issue-refund`, and `legacy-crm-export`, which is disabled) and three knowledge bases (active, pending and archived), plus a draft agent, the Customer Support Agent (`customer-support-agent`). Operations has the tool `check-shipment` and one knowledge base.
 
 ## Troubleshooting
 

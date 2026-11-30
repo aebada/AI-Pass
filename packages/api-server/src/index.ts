@@ -26,6 +26,7 @@ import { createIdentityRouter } from './routes/identity.js';
 import { createOrganizationRouter } from './routes/organization.js';
 import { createToolsRouter } from './routes/tools.js';
 import { createAgentToolBindingsRouter } from './routes/agent-tool-bindings.js';
+import { createAgentsRouter } from './routes/agents.js';
 import { createKnowledgeBasesRouter } from './routes/knowledge-bases.js';
 import { createAgentKnowledgeBindingsRouter } from './routes/agent-knowledge-bindings.js';
 import { resolveListenPort } from './port.js';
@@ -44,6 +45,7 @@ export function createApiServer(): Express {
   app.use('/api/v1', createIdentityRouter());
   app.use('/api/v1', createOrganizationRouter());
   app.use('/api/v1', createToolsRouter());
+  app.use('/api/v1', createAgentsRouter());
   app.use('/api/v1', createAgentToolBindingsRouter());
   app.use('/api/v1', createKnowledgeBasesRouter());
   app.use('/api/v1', createAgentKnowledgeBindingsRouter());
