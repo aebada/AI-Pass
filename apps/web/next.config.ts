@@ -40,6 +40,7 @@ const nextConfig: NextConfig = {
     '@ai-pass/twin-autopilot',
     '@ai-pass/lifecycle-intelligence',
     '@ai-pass/messaging-connectors',
+    '@ai-pass/runtime-core',
   ],
   reactStrictMode: true,
   ...(isStaticExport
