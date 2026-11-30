@@ -452,3 +452,11 @@ Sent this run: 14. Failures: 0.
 - Queue when SMTP available: wave2 READY=100/100 (limit 50); AI providers READY=18 (skip SKIP_PRESS/1 + Anthropic ROUTE_SALES/1, limit 20).
 - **Forms first**: company-contact-forms READY=0 (SUBMITTED=9, BLOCKED_OR_COMPLEX=47, RETRY=2). No new form submits this run.
 - Anthropic remains `ROUTE_SALES` — do not email unmonitored partnerships inbox.
+
+
+## 2026-11-30 09:01 Europe/Berlin — daily-100 timer
+
+- **Email wave BLOCKED**: SMTP_* still missing (`/tmp/smtp-deploy.env` absent; no SMTP_HOST/SMTP_USER/SMTP_PASS env). Secrets re-requested. Will not fake sends.
+- Queue when SMTP available: wave2 READY=100/100 (limit 50); AI providers READY=18 (skip SKIP_PRESS/1 + Anthropic ROUTE_SALES/1, limit 20).
+- **Forms first**: company-contact-forms READY=0 (SUBMITTED=9, BLOCKED_OR_COMPLEX=47, RETRY=2). No new form submits this run.
+- Anthropic remains `ROUTE_SALES` — do not email unmonitored partnerships inbox.
