@@ -13,7 +13,7 @@
 | Mercedes-Benz Group Research Sindelfingen | `dialog@mercedes-benz.com` | Email |
 | Bosch Research Renningen | `research@de.bosch.com` | Email (corporate form already done) |
 | Deutsche Telekom T-Labs | `t-labs.info@telekom.de` | Email |
-| SAP Labs Munich (Garching) | `sapmunich@sap.com` | Email |
+| SAP Labs Munich (Garching) | Partner Edge Contact Form | FORM (mailbox OOS — do not email partner@) |
 | VW Group Innovation / Car Brain | `car.brain.challenge.vwag.r.wob@volkswagen.de` | Email |
 | Audi Denkwerkstatt | `tim.miksche@audi.de` | Email |
 | Porsche Weissach | `info@porsche.de` | Email |
