@@ -1,7 +1,7 @@
 rank,company,country,city,sector,wedge,email_primary,email_alt,priority,target_role,status,next_action,preferred_channel,email_fallback,email_valid,email_check_reason,form_status
 1,BMW Group,Germany,Munich,Automotive,Employee + plant twins for production quality,bmw.startup.garage@bmw.com,partner@bmw.com,P0,Partnerships,SENT 2026-11-10,Send pricing follow-up day 5,EMAIL,yes,yes,smtp probe skipped: TimeoutError,BLOCKED_OR_COMPLEX
 2,Siemens AG,Germany,Munich,Industrial,Shop-floor twin + governed agents,partner@siemens.com,info@siemens.com,P0,Alliances,SENT 2026-11-10,Send pricing follow-up day 5,EMAIL,yes,,,BLOCKED_OR_COMPLEX
-3,SAP SE,Germany,Walldorf,Enterprise software,Twin + Connect into SAP landscapes,partner@sap.com,signavio.partners@sap.com,P0,Partners,SENT 2026-11-10,Send pricing follow-up day 5,EMAIL,yes,,,BLOCKED_OR_COMPLEX
+3,SAP SE,Germany,Walldorf,Enterprise software,Twin + Connect into SAP landscapes,partner@sap.com,signavio.partners@sap.com,P0,Partner Services Hub / Partner Edge,ROUTE_SALES,Submit via Partner Edge Contact Form — not partner@sap.com / Signavio partners mailbox,FORM,no,no,partner_support_mailbox_oos_auto_reply_2026-12-06,ROUTE_PARTNER_EDGE
 4,Allianz SE,Germany,Munich,Insurance,Claims twin + policy-gated agents,info@allianz.com,,P0,Innovation,SENT 2026-11-10,Send pricing follow-up day 5,EMAIL,yes,,,BLOCKED_OR_COMPLEX
 5,Deutsche Bank,Germany,Frankfurt,Banking,Governed agent harness for ops,deutsche.bank@db.com,,P0,Innovation,SENT 2026-11-10,Send pricing follow-up day 5,EMAIL,yes,,,BLOCKED_OR_COMPLEX
 6,Munich Re,Germany,Munich,Reinsurance,Risk twin + evidence graph,info@munichre.com,,P0,Digital,SENT 2026-11-10,Send pricing follow-up day 5,EMAIL,yes,,,BLOCKED_OR_COMPLEX

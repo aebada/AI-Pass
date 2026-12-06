@@ -468,3 +468,15 @@ Sent this run: 14. Failures: 0.
 - Queue when SMTP available: wave2 READY=100/100 (limit 50); AI providers READY=18 (skip SKIP_PRESS/1 + Anthropic ROUTE_SALES/1, limit 20).
 - **Forms first**: company-contact-forms READY=0 (SUBMITTED=9, BLOCKED_OR_COMPLEX=47, RETRY=2). No new form submits this run.
 - Anthropic remains `ROUTE_SALES` — do not email unmonitored partnerships inbox.
+
+
+## 2026-12-06 22:05 Europe/Berlin — SAP Partner Services Hub auto-reply
+
+- Received: SAP Logo Support / Partner Services Hub — mailbox **no longer in service** and not monitored.
+- Instructed channel: Partner Edge Contact Form → https://partneredge.sap.com/en.html?getHelp
+- **Do not** keep emailing `partner@sap.com`, Signavio partners mailbox, or other unmonitored SAP support inboxes.
+- CSV updates:
+  - `daily-100-prospects.csv` SAP SE → `ROUTE_SALES` / FORM (Partner Edge)
+  - `daily-100-wave2-prospects.csv` SAP Signavio → `ROUTE_SALES` / FORM
+  - `research-centers-prospects.csv` SAP Labs Munich → `ROUTE_SALES` / FORM
+  - `company-contact-forms.csv` SAP SE + SAP Signavio → READY with Partner Edge URL
