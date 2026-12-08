@@ -1,7 +1,5 @@
-import NextAuth from 'next-auth';
-import Google from 'next-auth/providers/google';
-// import MicrosoftEntraID from 'next-auth/providers/microsoft-entra-id';
-import { authSessionFromUser, userFromOAuthProfile } from '@ai-pass/auth-core';
+import NextAuth, { type NextAuthResult } from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
 import type { AuthSession } from '@ai-pass/auth-core';
 
 declare module 'next-auth' {
@@ -14,20 +12,60 @@ declare module 'next-auth' {
   }
 }
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+// Where the AI-Pass api-server (Better Auth) runs. Override in apps/web/.env.local
+// with API_SERVER_URL=... if your dev:api uses a different port.
+const API_SERVER_URL = (process.env.API_SERVER_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+
+// Must be one of the api-server's AUTH_TRUSTED_ORIGINS (default: http://localhost:3000).
+const WEB_ORIGIN = process.env.NEXTAUTH_URL ?? 'http://localhost:3000';
+
+interface SignInResponse {
+  user?: {
+    id: string;
+    email: string;
+    name?: string | null;
+    image?: string | null;
+  };
+}
+
+const nextAuth: NextAuthResult = NextAuth({
   providers: [
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOGLE_CLIENT_SECRET,
+    Credentials({
+      name: 'Email and password',
+      credentials: {
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
+      },
+      async authorize(credentials) {
+        const email = typeof credentials?.email === 'string' ? credentials.email.trim() : '';
+        const password = typeof credentials?.password === 'string' ? credentials.password : '';
+        if (!email || !password) return null;
+
+        try {
+          const response = await fetch(`${API_SERVER_URL}/api/auth/sign-in/email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Origin: WEB_ORIGIN },
+            body: JSON.stringify({ email, password }),
+            cache: 'no-store',
+          });
+
+          if (!response.ok) return null;
+
+          const data = (await response.json()) as SignInResponse;
+          if (!data.user?.id) return null;
+
+          return {
+            id: data.user.id,
+            email: data.user.email,
+            name: data.user.name ?? null,
+            image: data.user.image ?? null,
+          };
+        } catch (error) {
+          console.error('[auth] Could not reach the api-server at', API_SERVER_URL, error);
+          return null;
+        }
+      },
     }),
-    // Microsoft Entra ID (Azure AD) — enable when MICROSOFT_CLIENT_ID / MICROSOFT_CLIENT_SECRET are set.
-    // MicrosoftEntraID({
-    //   clientId: process.env.MICROSOFT_CLIENT_ID,
-    //   clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
-    //   issuer: process.env.MICROSOFT_TENANT_ID
-    //     ? `https://login.microsoftonline.com/${process.env.MICROSOFT_TENANT_ID}/v2.0`
-    //     : undefined,
-    // }),
   ],
   pages: {
     signIn: '/login',
@@ -37,31 +75,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     maxAge: 60 * 60 * 24 * 7,
   },
   callbacks: {
-    async jwt({ token, account, profile, user }) {
-      if (account?.provider === 'google' && profile) {
-        const googleProfile = profile as { sub?: string; email?: string; name?: string; picture?: string };
-        const oauthUser = userFromOAuthProfile({
-          id: googleProfile.sub ?? token.sub ?? user?.id ?? '',
-          email: googleProfile.email ?? token.email ?? '',
-          name: googleProfile.name,
-          image: googleProfile.picture,
-          provider: 'google',
-        });
-        token.authSession = authSessionFromUser(oauthUser);
-      }
+    async jwt({ token, user }) {
+      if (user?.id) token.sub = user.id;
       return token;
     },
     async session({ session, token }) {
-      const authSession = token.authSession as AuthSession | undefined;
-      if (authSession) {
-        session.authSession = authSession;
-        session.user = {
-          ...session.user,
-          id: authSession.userId,
-          email: authSession.email,
-          name: authSession.name ?? session.user.name,
-          image: authSession.image ?? session.user.image,
-        };
+      if (session.user && token.sub) {
+        session.user.id = token.sub;
       }
       return session;
     },
@@ -72,5 +92,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
   },
   trustHost: true,
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET ?? process.env.AUTH_SECRET,
 });
+
+// Exported one by one (not destructured) so TypeScript can name each type.
+export const handlers: NextAuthResult['handlers'] = nextAuth.handlers;
+export const auth: NextAuthResult['auth'] = nextAuth.auth;
+export const signIn: NextAuthResult['signIn'] = nextAuth.signIn;
+export const signOut: NextAuthResult['signOut'] = nextAuth.signOut;

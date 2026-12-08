@@ -12,6 +12,20 @@
     "typecheck": {
       "dependsOn": ["^build"]
     },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "env": [
+        "CI",
+        "DATABASE_URL",
+        "TEST_DATABASE_URL",
+        "APP_ENV",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL",
+        "AUTH_TRUSTED_ORIGINS",
+        "AUTH_DISABLE_RATE_LIMIT"
+      ]
+    },
     "lint": {},
     "clean": {
       "cache": false

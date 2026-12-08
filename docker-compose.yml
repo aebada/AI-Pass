@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: aipass
+      POSTGRES_PASSWORD: aipass
+      POSTGRES_DB: aipass_dev
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U aipass']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: ['app']
+    # node as PID 1 ignores SIGTERM; a tiny init makes `docker compose stop` clean
+    init: true
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+      target: local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '${API_PORT:-4000}:4000'
+    # local only — never use these values anywhere else
+    environment:
+      DATABASE_URL: postgresql://aipass:aipass@postgres:5432/aipass_dev
+      APP_ENV: local
+      BETTER_AUTH_SECRET: local-only-auth-secret-do-not-use-in-production
+      BETTER_AUTH_URL: http://localhost:4000
+      AUTH_TRUSTED_ORIGINS: http://localhost:3000
+      AUTH_DISABLE_RATE_LIMIT: 'true'
+      SEED_PASSWORD: local-test-password-2026
+      DEFAULT_MODEL_PROVIDER: mock
+
+  ollama:
+    profiles: ['ai']
+    image: ollama/ollama:0.6.5
+    ports:
+      - '${OLLAMA_PORT:-11434}:11434'
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  postgres-data:
+  ollama-models:

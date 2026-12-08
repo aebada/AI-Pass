@@ -6,14 +6,6 @@ import { initialsFromName } from '@ai-pass/auth-core';
 import type { PlanTier } from '@ai-pass/ui';
 import { useApp, type UserProfile } from '../premium/AppProviders';
 
-const TIER_TO_PLAN: Record<string, PlanTier> = {
-  free: 'free',
-  professional: 'pro',
-  pro: 'pro',
-  power: 'pro',
-  enterprise: 'enterprise',
-};
-
 function profileFromSession(session: NonNullable<ReturnType<typeof useSession>['data']>): UserProfile {
   const name = session.user?.name ?? session.user?.email ?? 'User';
   const email = session.user?.email ?? '';

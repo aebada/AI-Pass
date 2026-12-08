@@ -1,0 +1,1686 @@
+{
+  "info": {
+    "name": "AI-Pass local",
+    "description": "Exercises the AI-Pass API on the local test environment (http://localhost:4000). Run folders in order: Auth, Me & workspaces, Tools, Knowledge bases, Agent bindings, Isolation checks. Seed accounts and password are in the AI-Pass-local environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Returns the signed-in user\", function () { pm.expect(body.user.email).to.eql(pm.environment.get(\"email\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-in/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sign-in",
+                "email"
+              ]
+            },
+            "description": "Signs in with {{email}} / {{password}}, by default owner@acme.test (owner of Acme Test Co). Change the `email` environment variable to try admin@acme.test or member@acme.test. The session cookie is kept in the cookie jar. Better Auth wants an Origin header matching AUTH_TRUSTED_ORIGINS (http://localhost:3000); it is set on every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Session belongs to the signed-in user\", function () { pm.expect(body.user.email).to.eql(pm.environment.get(\"email\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/get-session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "get-session"
+              ]
+            },
+            "description": "Returns the current session. Use after Sign in as {{email}} (default owner@acme.test)."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sign-out"
+              ]
+            },
+            "description": "Ends the session of whichever seeded account is signed in (default owner@acme.test).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-in/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sign-in",
+                "email"
+              ]
+            },
+            "description": "Signs back in as {{email}} (default owner@acme.test) so the folders after Auth have a session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Me & workspaces",
+      "item": [
+        {
+          "name": "Get me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has at least one workspace\", function () { pm.expect(body.workspaces).to.be.an(\"array\").that.is.not.empty; });",
+                  "const support = body.workspaces.find(function (w) { return w.name === \"Support\"; }) || body.workspaces[0];",
+                  "pm.environment.set(\"workspaceId\", support.id);",
+                  "pm.environment.set(\"organizationId\", body.organizationId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Returns the user, organization, role and visible workspaces. The test script saves the Support workspace id (falls back to the first workspace) to `workspaceId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get workspace",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Workspace id matches\", function () { pm.expect(body.workspace.id).to.eql(pm.environment.get(\"workspaceId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Returns the Support workspace."
+          },
+          "response": []
+        },
+        {
+          "name": "Rename organization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Name is Acme Test Co\", function () { pm.expect(body.organization.name).to.eql(\"Acme Test Co\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/{{organizationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organizationId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Requires the owner or admin role. Sets the name to its seeded value \"Acme Test Co\", so it is safe to re-run.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Test Co\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create workspace",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('runStamp', String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Workspace created\", function () { pm.expect(body.workspace.id).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/{{organizationId}}/workspaces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organizationId}}",
+                "workspaces"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Creates a new workspace with a timestamped name, so it can be re-run. Each run leaves one extra workspace in the dev database.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman workspace {{runStamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tools",
+      "item": [
+        {
+          "name": "List tools",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Seeded tools present\", function () { const slugs = body.tools.map(function (t) { return t.slug; }); pm.expect(slugs).to.include.members([\"look-up-order\", \"issue-refund\", \"legacy-crm-export\"]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "tools"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists tools in Acme \"Support\" (look-up-order, issue-refund, legacy-crm-export disabled)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create tool",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('runStamp', String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "pm.environment.set(\"createdToolId\", body.tool.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "tools"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Creates a tool with a timestamped slug so it can be re-run. Saves its id to `createdToolId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman demo tool {{runStamp}}\",\n  \"slug\": \"postman-demo-{{runStamp}}\",\n  \"description\": \"Created by the Postman collection\",\n  \"inputSchema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"query\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"kind\": \"READ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get tool",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Tool id matches\", function () { pm.expect(body.tool.id).to.eql(pm.environment.get(\"createdToolId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools/{{createdToolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "tools",
+                "{{createdToolId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Reads the tool created by \"Create tool\"."
+          },
+          "response": []
+        },
+        {
+          "name": "Update tool",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Description updated\", function () { pm.expect(body.tool.description).to.eql(\"Updated by the Postman collection\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools/{{createdToolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "tools",
+                "{{createdToolId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Updates the description of the created tool.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated by the Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Disable tool",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Tool disabled\", function () { pm.expect(body.tool.enabled).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools/{{createdToolId}}/disable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "tools",
+                "{{createdToolId}}",
+                "disable"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Disables the created tool."
+          },
+          "response": []
+        },
+        {
+          "name": "Enable tool",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Tool enabled\", function () { pm.expect(body.tool.enabled).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools/{{createdToolId}}/enable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "tools",
+                "{{createdToolId}}",
+                "enable"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Enables the created tool again (it must be enabled to be bound to an agent)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Knowledge bases",
+      "item": [
+        {
+          "name": "List knowledge bases",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "const kb = body.knowledgeBases.find(function (k) { return k.name === \"Help center articles\"; });",
+                  "pm.test(\"Help center articles is ACTIVE\", function () { pm.expect(kb).to.be.an(\"object\"); pm.expect(kb.status).to.eql(\"ACTIVE\"); });",
+                  "pm.environment.set(\"seedKnowledgeBaseId\", kb.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "knowledge-bases"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists Acme \"Support\" knowledge bases: Help center articles (ACTIVE), Return policy drafts (PENDING), Old FAQ (ARCHIVED). Saves the id of the ACTIVE one to `seedKnowledgeBaseId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create knowledge base",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('runStamp', String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "pm.environment.set(\"createdKnowledgeBaseId\", body.knowledgeBase.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "knowledge-bases"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Creates an ACTIVE knowledge base with a timestamped name. Saves its id to `createdKnowledgeBaseId`. Allowed sourceType values: placeholder, upload, url, connector.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman KB {{runStamp}}\",\n  \"description\": \"Created by the Postman collection\",\n  \"sourceType\": \"placeholder\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get knowledge base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Id matches\", function () { pm.expect(body.knowledgeBase.id).to.eql(pm.environment.get(\"createdKnowledgeBaseId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{createdKnowledgeBaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "knowledge-bases",
+                "{{createdKnowledgeBaseId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Reads the knowledge base created above."
+          },
+          "response": []
+        },
+        {
+          "name": "Update knowledge base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Description updated\", function () { pm.expect(body.knowledgeBase.description).to.eql(\"Updated by the Postman collection\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{createdKnowledgeBaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "knowledge-bases",
+                "{{createdKnowledgeBaseId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Updates the description. Status cannot be changed here; use Archive.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated by the Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Archive knowledge base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Archived\", function () { pm.expect(body.knowledgeBase.status).to.eql(\"ARCHIVED\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{createdKnowledgeBaseId}}/archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "knowledge-bases",
+                "{{createdKnowledgeBaseId}}",
+                "archive"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Archives the knowledge base created above."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Agent bindings",
+      "item": [
+        {
+          "name": "List agents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const agents = pm.response.json();",
+                  "const seeded = agents.find(function (a) { return a.slug === \"customer-support-agent\"; });",
+                  "pm.test(\"Seeded Customer Support Agent present\", function () { pm.expect(seeded, \"run pnpm local:seed\").to.be.an(\"object\"); });",
+                  "if (seeded) { pm.environment.set(\"agentId\", seeded.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organizations/{{organizationId}}/workspaces/{{workspaceId}}/agents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organizationId}}",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists the agents in the Support workspace and saves the id of the seeded Customer Support Agent to `agentId`, which the binding requests below use."
+          },
+          "response": []
+        },
+        {
+          "name": "List agent tool bindings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Bindings is an array\", function () { pm.expect(body.bindings).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "tools"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists tools bound to the agent. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Bind tool to agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "tools"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Binds the tool created in the Tools folder (run that folder first). The tool must be enabled. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toolId\": \"{{createdToolId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update tool binding",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Binding disabled\", function () { pm.expect(body.binding.enabled).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/tools/{{createdToolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "tools",
+                "{{createdToolId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Disables the binding. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unbind tool from agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/tools/{{createdToolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "tools",
+                "{{createdToolId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Removes the binding. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
+          },
+          "response": []
+        },
+        {
+          "name": "List agent knowledge bindings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Bindings is an array\", function () { pm.expect(body.bindings).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/knowledge-bases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "knowledge-bases"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Lists knowledge bases bound to the agent. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Bind knowledge base to agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/knowledge-bases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "knowledge-bases"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Binds the seeded ACTIVE \"Help center articles\" knowledge base (run \"List knowledge bases\" first). Only ACTIVE knowledge bases can be bound; the PENDING and ARCHIVED ones return 409. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"knowledgeBaseId\": \"{{seedKnowledgeBaseId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update knowledge binding",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Binding disabled\", function () { pm.expect(body.binding.enabled).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/knowledge-bases/{{seedKnowledgeBaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "knowledge-bases",
+                "{{seedKnowledgeBaseId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Disables the binding. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unbind knowledge base from agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}/knowledge-bases/{{seedKnowledgeBaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "agents",
+                "{{agentId}}",
+                "knowledge-bases",
+                "{{seedKnowledgeBaseId}}"
+              ]
+            },
+            "description": "Use the seeded account owner@acme.test (owner of Acme Test Co; sign in via the Auth folder first). Removes the binding, so the folder can be re-run. Uses the seeded Customer Support Agent; run \"List agents\" at the start of this folder first, which saves its id to `agentId`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Isolation checks",
+      "item": [
+        {
+          "name": "Sign out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sign-out"
+              ]
+            },
+            "description": "Ends the current session (whichever seeded account was signed in).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in as Globex member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-in/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sign-in",
+                "email"
+              ]
+            },
+            "description": "Use the seeded account member@globex.test (member of Globex Test Co). Signs in with the fixed email member@globex.test and {{password}}, ignoring the `email` variable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member@globex.test\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Globex me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Has a workspace\", function () { pm.expect(body.workspaces).to.not.be.empty; });",
+                  "pm.environment.set(\"otherWorkspaceId\", body.workspaces[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            },
+            "description": "Use the seeded account member@globex.test (member of Globex Test Co). Saves the Globex \"Operations\" workspace id to `otherWorkspaceId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Globex member lists Globex tools",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{otherWorkspaceId}}/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{otherWorkspaceId}}",
+                "tools"
+              ]
+            },
+            "description": "Use the seeded account member@globex.test (member of Globex Test Co). Positive control: the member can read their own workspace tools (check-shipment)."
+          },
+          "response": []
+        },
+        {
+          "name": "Globex member requests Acme's tools",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"workspaceId is set and is not the Globex workspace\", function () { pm.expect(pm.environment.get(\"workspaceId\")).to.be.a(\"string\").and.not.empty; pm.expect(pm.environment.get(\"workspaceId\")).to.not.eql(pm.environment.get(\"otherWorkspaceId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "tools"
+              ]
+            },
+            "description": "Use the seeded account member@globex.test (member of Globex Test Co). Calls Acme's Support tools URL (`workspaceId` is set by Me & workspaces, so run that folder first). Must return 404, with no Acme data leaked."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out Globex member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "sign-out"
+              ]
+            },
+            "description": "Use the seeded account member@globex.test (member of Globex Test Co). Ends the Globex session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
