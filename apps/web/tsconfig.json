@@ -7,6 +7,9 @@
       "esnext"
     ],
     "allowJs": true,
+    "declaration": false,
+    "declarationMap": false,
+    "composite": false,
     "noEmit": true,
     "jsx": "preserve",
     "incremental": true,
