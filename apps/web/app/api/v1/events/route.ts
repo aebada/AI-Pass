@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const idempotencyKey = request.headers.get('X-Idempotency-Key') ?? undefined;
   const tenantId = request.headers.get('X-Tenant-Id') ?? undefined;
 
-  const result = await getLiveSyncEngine().ingestEvent(body, {tenantId,idempotencyKey,});
+  const result = await getLiveSyncEngine().ingestWebhook(body, idempotencyKey, { tenantId });
 
   const status = result.status === 'accepted' ? 202 : 400;
 
