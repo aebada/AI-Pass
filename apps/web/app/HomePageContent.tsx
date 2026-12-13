@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect } from 'react';
 import { PremiumNav } from './components/premium/PremiumNav';
 import { BrandLogoLink } from './components/BrandLogoLink';
 import { FOOTER_COLUMNS } from './lib/site-nav';
@@ -102,8 +103,22 @@ const PLANS = [
 const COMPLIANCE = ['ISO 42001', 'ISO 27001', 'GDPR', 'NIS2', 'SOC 2'];
 
 export default function HomePageContent() {
+  // Marketing page is light-only — dark theme tokens wash out hero/pricing text & buttons.
+  useEffect(() => {
+    const root = document.documentElement;
+    const prevTheme = root.dataset.theme;
+    const prevScheme = root.style.colorScheme;
+    root.dataset.theme = 'light';
+    root.style.colorScheme = 'light';
+    return () => {
+      if (prevTheme) root.dataset.theme = prevTheme;
+      else delete root.dataset.theme;
+      root.style.colorScheme = prevScheme;
+    };
+  }, []);
+
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-theme="light">
       <PremiumNav variant="landing" />
 
       <main>
@@ -112,8 +127,8 @@ export default function HomePageContent() {
           <div className={styles.heroInner}>
             <p className={styles.brandMark}>AI-Pass</p>
             <h1 id="hero-heading" className={styles.heroTitle}>
-              Enterprise AI infrastructure.
-              <span className={styles.heroTitleAccent}> Made clear.</span>
+              Enterprise AI infrastructure.{' '}
+              <span className={styles.heroTitleAccent}>Made clear.</span>
             </h1>
             <p className={styles.heroSub}>
               Build, orchestrate, govern, and deploy secure AI across cloud and on-premises — one

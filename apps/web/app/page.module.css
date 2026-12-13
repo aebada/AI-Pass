@@ -1,10 +1,52 @@
-/* Hostinger-inspired marketing homepage */
+/* Hostinger-inspired marketing homepage — always light surfaces for contrast */
 
 .page {
+  /* Lock light tokens even when html[data-theme=dark] is set */
+  --bg: #ffffff;
+  --bg-soft: #f7f5ff;
+  --bg-muted: #f4f5f8;
+  --bg-elevated: #ffffff;
+  --bg-hover: #eeeef8;
+  --border: #e8e8f0;
+  --border-strong: #cfd0dc;
+  --text: #14151a;
+  --text-muted: #4b4d57;
+  --text-soft: #6b6d76;
+  --accent: #673de6;
+  --accent-hover: #5025d1;
+  --accent-deep: #3b1aab;
+  --accent-soft: #f0ebff;
+  --accent-wash: #e8e0ff;
+  --shadow-sm: 0 1px 2px rgba(29, 30, 32, 0.05);
+  --shadow: 0 8px 24px rgba(29, 30, 32, 0.07);
+  --shadow-lg: 0 24px 64px rgba(103, 61, 230, 0.16);
+  color-scheme: light;
+
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
+  background: #ffffff;
+  color: #14151a;
   overflow-x: hidden;
+}
+
+.page h1,
+.page h2,
+.page h3,
+.page p,
+.page li,
+.page span,
+.page strong,
+.page a {
+  /* Reset theme wash; buttons set their own colors below */
+  -webkit-text-fill-color: unset;
+}
+
+.page :is(h1, h2, h3) {
+  color: #14151a;
+}
+
+.page p,
+.page li {
+  color: #4b4d57;
 }
 
 .btnPrimary,
@@ -25,48 +67,65 @@
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
+  /* Beat theme `a { color }` inheritance in dark mode */
+  -webkit-text-fill-color: currentColor;
 }
 
-.btnPrimary {
-  background: var(--accent);
-  color: #fff;
+.btnPrimary,
+.btnPrimary:link,
+.btnPrimary:visited,
+.btnPrimary:hover,
+.btnPrimary:active {
+  background: #673de6;
+  color: #ffffff;
   box-shadow: 0 10px 28px rgba(103, 61, 230, 0.28);
 }
 
 .btnPrimary:hover {
-  background: var(--accent-hover);
+  background: #5025d1;
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
-.btnSecondary {
-  background: #fff;
-  color: var(--text);
-  border-color: var(--border-strong);
+.btnSecondary,
+.btnSecondary:link,
+.btnSecondary:visited,
+.btnSecondary:active {
+  background: #ffffff;
+  color: #14151a;
+  border-color: #cfd0dc;
 }
 
 .btnSecondary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: #673de6;
+  color: #5025d1;
+  background: #faf9ff;
 }
 
-.btnOnPurple {
-  background: #fff;
-  color: var(--accent-deep);
+.btnOnPurple,
+.btnOnPurple:link,
+.btnOnPurple:visited {
+  background: #ffffff;
+  color: #3b1aab;
 }
 
 .btnOnPurple:hover {
   background: #f4f0ff;
+  color: #3b1aab;
 }
 
-.btnGhostOnPurple {
+.btnGhostOnPurple,
+.btnGhostOnPurple:link,
+.btnGhostOnPurple:visited {
   background: transparent;
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 .btnGhostOnPurple:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 .hero {
@@ -99,7 +158,7 @@
   font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: var(--text);
+  color: #14151a;
   margin-bottom: 1rem;
 }
 
@@ -107,11 +166,14 @@
   font-size: clamp(2.4rem, 6vw, 4.25rem);
   font-weight: 800;
   letter-spacing: -0.045em;
-  line-height: 1.02;
-  margin-bottom: 1.25rem;
+  line-height: 1.08;
+  margin: 0 0 1.25rem;
+  color: #14151a;
+  display: block;
 }
 
 .heroTitleAccent {
+  display: inline;
   color: var(--accent);
 }
 
@@ -120,7 +182,7 @@
   margin: 0 auto 2rem;
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
   line-height: 1.6;
-  color: var(--text-muted);
+  color: #4b4d57;
 }
 
 .heroCtas {
@@ -133,7 +195,7 @@
 .heroNote {
   margin-top: 1rem;
   font-size: 0.875rem;
-  color: var(--text-soft);
+  color: #6b6d76;
 }
 
 .heroVisual {
@@ -147,6 +209,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: #fff;
+  color: #14151a;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -160,6 +223,7 @@
   background: linear-gradient(180deg, #faf9ff, #fff);
   font-size: 0.875rem;
   font-weight: 700;
+  color: #14151a;
 }
 
 .productMeta {
@@ -208,11 +272,12 @@
   display: block;
   margin-bottom: 0.35rem;
   font-size: 0.95rem;
+  color: #14151a;
 }
 
 .productPanels p {
   font-size: 0.875rem;
-  color: var(--text-muted);
+  color: #4b4d57;
   line-height: 1.5;
 }
 
@@ -247,10 +312,16 @@
 }
 
 .sectionHead h2,
-.featureCopy h2,
+.featureCopy h2 {
+  font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+  margin-bottom: 0.85rem;
+  color: #14151a;
+}
+
 .finalCta h2 {
   font-size: clamp(1.85rem, 3.5vw, 2.75rem);
   margin-bottom: 0.85rem;
+  color: #ffffff;
 }
 
 .eyebrow {
@@ -264,7 +335,7 @@
 }
 
 .sectionSub {
-  color: var(--text-muted);
+  color: #4b4d57;
   font-size: 1.0625rem;
   line-height: 1.65;
 }
@@ -291,10 +362,11 @@
 .pillar h3 {
   font-size: 1.15rem;
   margin-bottom: 0.65rem;
+  color: #14151a;
 }
 
 .pillar p {
-  color: var(--text-muted);
+  color: #4b4d57;
   font-size: 0.95rem;
   line-height: 1.55;
 }
@@ -428,6 +500,7 @@
   border-radius: var(--radius-xl);
   border: 1px solid var(--border);
   background: #fff;
+  color: #14151a;
   box-shadow: var(--shadow-sm);
 }
 
@@ -454,10 +527,13 @@
   white-space: nowrap;
 }
 
-.priceCard h3 { font-size: 1.35rem; }
+.priceCard h3 {
+  font-size: 1.35rem;
+  color: #14151a;
+}
 
 .priceWho {
-  color: var(--text-muted);
+  color: #4b4d57;
   font-size: 0.925rem;
 }
 
@@ -467,6 +543,7 @@
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
+  color: #14151a;
 }
 
 .priceAmount span {
@@ -488,7 +565,7 @@
   position: relative;
   padding-left: 1.35rem;
   font-size: 0.925rem;
-  color: var(--text);
+  color: #14151a;
 }
 
 .priceCard li::before {

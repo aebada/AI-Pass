@@ -416,25 +416,48 @@
   transition: transform 0.15s, box-shadow 0.2s;
 }
 
-.btnPrimary {
-  background: var(--accent);
-  color: #fff;
+.btnPrimary,
+.btnPrimary:link,
+.btnPrimary:visited {
+  background: #673de6;
+  color: #ffffff;
   border-radius: 999px;
   box-shadow: 0 8px 20px rgba(103, 61, 230, 0.28);
 }
 
 .btnPrimary:hover {
+  background: #5025d1;
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
-.btnGhost {
+.btnGhost,
+.btnGhost:link,
+.btnGhost:visited {
   background: transparent;
-  color: var(--text-muted);
+  color: #4b4d57;
   border: 1px solid transparent;
 }
 
 .btnGhost:hover {
-  color: var(--text);
+  color: #14151a;
+}
+
+[data-theme='dark'] .btnGhost,
+[data-theme='dark'] .btnGhost:link,
+[data-theme='dark'] .btnGhost:visited {
+  color: #cfc9e8;
+}
+
+[data-theme='dark'] .btnGhost:hover {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .btnPrimary,
+[data-theme='dark'] .btnPrimary:link,
+[data-theme='dark'] .btnPrimary:visited,
+[data-theme='dark'] .btnPrimary:hover {
+  color: #ffffff;
 }
 
 .userBtn {

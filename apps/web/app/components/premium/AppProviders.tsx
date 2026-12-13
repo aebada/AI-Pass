@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { SessionProvider } from 'next-auth/react';
 import type { PlanTier } from '@ai-pass/ui';
 import { isLegacyDemoProfile } from '@/lib/session-user';
@@ -69,7 +70,21 @@ function resolveTheme(mode: ThemeMode): 'dark' | 'light' {
   return mode === 'dark' ? 'dark' : 'light';
 }
 
+function isMarketingPath(pathname: string | null): boolean {
+  const path = (pathname ?? '/').replace(/\/$/, '') || '/';
+  return (
+    path === '/' ||
+    path.startsWith('/pricing') ||
+    path.startsWith('/solutions') ||
+    path.startsWith('/docs') ||
+    path.startsWith('/about') ||
+    path.startsWith('/demo') ||
+    path.startsWith('/investors')
+  );
+}
+
 export function AppProviders({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('light');
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -112,10 +127,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(() => {
     const resolved = resolveTheme(theme);
     setResolvedTheme(resolved);
-    document.documentElement.dataset.theme = resolved;
-    document.documentElement.style.colorScheme = resolved;
+    const applied = isMarketingPath(pathname) ? 'light' : resolved;
+    document.documentElement.dataset.theme = applied;
+    document.documentElement.style.colorScheme = applied;
     localStorage.setItem('ai-pass:theme', theme);
-  }, [theme]);
+  }, [theme, pathname]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
