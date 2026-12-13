@@ -9,7 +9,7 @@ export type SiteNavItem =
   | { type: 'link'; label: string; href: string; external?: boolean }
   | { type: 'dropdown'; label: string; items: SiteNavLink[]; wide?: boolean };
 
-export const DOCS_URL = 'https://docs.ai-pass.com';
+export const DOCS_URL = '/docs/';
 export const API_DOCS_HREF = '/api/docs';
 export const GITHUB_URL = 'https://github.com/ai-pass';
 export const DEMO_MAILTO =
@@ -25,6 +25,7 @@ export const SITE_NAV: SiteNavItem[] = [
       { label: 'Interactive Demo', href: '/demo', description: 'Click through routing, governance, trust, store, and savings' },
       { label: 'Dashboard', href: '/workspace', description: 'Executive view of usage, cost, and control' },
       { label: 'Workspace', href: '/workspace', description: 'Unified command center for enterprise AI' },
+      { label: 'Chatbox', href: '/workspace/chat', description: 'Main AI chat — like ChatGPT, for goals and solutions' },
       { label: 'Agent Studio', href: '/workspace/agents', description: 'Build and operate autonomous agents' },
       { label: 'Workflow Engine', href: '/workspace/workflows', description: 'Orchestrate business processes' },
       { label: 'Knowledge Pipeline', href: '/workspace/knowledge', description: 'RAG and enterprise knowledge' },
@@ -101,7 +102,7 @@ export const SITE_NAV: SiteNavItem[] = [
     type: 'dropdown',
     label: 'Resources',
     items: [
-      { label: 'Documentation', href: DOCS_URL, external: true },
+      { label: 'Documentation', href: DOCS_URL },
       { label: 'Blog', href: '/discover/news' },
       { label: 'Case Studies', href: '/case-studies' },
       { label: 'Research', href: '/research' },

@@ -37,8 +37,9 @@ export {
   createProviderHub,
   createProviderHubFromConfig,
   createHubContext,
-  buildSystemPrompt,
 } from './provider-hub.js';
+
+export { buildSystemPrompt } from '@ai-pass/ai-core';
 
 export {
   createManagedAuthFromEnv,

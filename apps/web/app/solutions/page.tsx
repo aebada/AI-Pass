@@ -188,11 +188,11 @@ export default function SolutionsPage() {
             governance, and trust.
           </p>
           <div className={styles.heroCtas}>
-            <Link href="/requirements" className={styles.btnPrimary}>
-              Build a solution
+            <Link href="/workspace/chat/" className={styles.btnPrimary}>
+              Open Chatbox
             </Link>
-            <Link href="/demo" className={styles.btnSecondary}>
-              Try interactive demo
+            <Link href="/requirements" className={styles.btnSecondary}>
+              Requirements wizard
             </Link>
             <Link href="/workspace/solutions" className={styles.btnGhost}>
               Open My Solutions
@@ -268,8 +268,8 @@ export default function SolutionsPage() {
           Start from requirements, generate the solution, and deploy into a workspace with audit, wallet, and trust.
         </p>
         <div className={styles.heroCtas}>
-          <Link href="/requirements" className={styles.btnPrimary}>
-            Start free
+          <Link href="/workspace/chat/" className={styles.btnPrimary}>
+            Start in Chatbox
           </Link>
           <a href="mailto:info@aipass.space?subject=Enterprise%20Forms%20Demo" className={styles.btnSecondary}>
             Book enterprise demo

@@ -1,5 +1,5 @@
 import type { CompletionRequest } from '@ai-pass/ai-core';
-import { buildSystemPrompt, createProvider } from '@ai-pass/ai-core';
+import { createProvider } from '@ai-pass/ai-core';
 import type { ModelConfig, StreamChunk } from '@ai-pass/shared';
 import { defaultMembershipService } from '@ai-pass/membership';
 import { defaultWalletService } from '@ai-pass/wallet';
@@ -259,4 +259,3 @@ export function createHubContext(
   };
 }
 
-export { buildSystemPrompt };

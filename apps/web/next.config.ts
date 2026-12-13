@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
     '@ai-pass/sales-ai',
     '@ai-pass/content-ai',
     '@ai-pass/crm-connectors',
+    '@ai-pass/runtime-core',
+    '@ai-pass/builder',
+    '@ai-pass/requirements',
+    '@ai-pass/deployment',
   ],
   reactStrictMode: true,
   ...(isStaticExport
