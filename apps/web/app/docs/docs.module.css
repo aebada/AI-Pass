@@ -24,8 +24,14 @@
   top: 5.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1.15rem;
   padding: 0.25rem 0;
+}
+
+.railGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
 .railTitle {
@@ -34,7 +40,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted, #64748b);
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.45rem;
 }
 
 .railLink {

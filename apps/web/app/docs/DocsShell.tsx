@@ -23,20 +23,34 @@ export function DocsShell({
       <PremiumNav variant="landing" />
       <div className={styles.shell}>
         <aside className={styles.rail} aria-label="Documentation">
-          <p className={styles.railTitle}>Docs</p>
-          {DOCS_NAV.map((item) => {
-            const href = item.href.replace(/\/$/, '') || '/docs';
-            const active = pathname === href || (href !== '/docs' && pathname.startsWith(href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`${styles.railLink} ${active ? styles.railLinkActive : ''}`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+          {(() => {
+            const groups: Array<{ name: string; items: typeof DOCS_NAV }> = [];
+            for (const item of DOCS_NAV) {
+              const name = item.group ?? 'Docs';
+              const last = groups[groups.length - 1];
+              if (!last || last.name !== name) groups.push({ name, items: [item] });
+              else last.items.push(item);
+            }
+            return groups.map((group) => (
+              <div key={group.name} className={styles.railGroup}>
+                <p className={styles.railTitle}>{group.name}</p>
+                {group.items.map((item) => {
+                  const href = item.href.replace(/\/$/, '') || '/docs';
+                  const active =
+                    pathname === href || (href !== '/docs' && pathname.startsWith(href));
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`${styles.railLink} ${active ? styles.railLinkActive : ''}`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            ));
+          })()}
         </aside>
         <main className={styles.main}>
           <p className={styles.eyebrow}>AI-Pass documentation</p>

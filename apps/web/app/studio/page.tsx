@@ -87,7 +87,13 @@ export default function StudioPage() {
         <>
           <div className={styles.toolbar}>
             <Button onClick={handleGenerate}>✨ Generate Solution</Button>
-            <ProGate requiredTier="pro" currentTier={user?.plan ?? 'free'} featureName="One-click deploy">
+            <ProGate
+              requiredTier="pro"
+              currentTier={user?.plan === 'enterprise' ? 'enterprise' : user?.plan === 'pro' ? 'pro' : 'free'}
+              featureName="One-click deploy"
+              variant="inline"
+              onUpgrade={() => router.push('/billing/')}
+            >
               <Button variant="secondary" onClick={handleDeploy} disabled={!solution}>
                 🚀 Deploy
               </Button>

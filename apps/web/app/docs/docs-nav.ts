@@ -2,62 +2,90 @@ export type DocsNavItem = {
   href: string;
   label: string;
   description: string;
+  group?: string;
 };
 
-/** Docs information architecture (Spread-inspired structure, AI-Pass content). */
+/** Docs IA — Spread-style sidebar groups, AI-Pass content. */
 export const DOCS_NAV: DocsNavItem[] = [
   {
     href: '/docs/',
     label: 'Overview',
     description: 'How AI-Pass documentation is organised',
+    group: 'Start',
   },
   {
     href: '/docs/get-started/',
     label: 'Get started',
     description: 'From signup to first governed run',
+    group: 'Start',
+  },
+  {
+    href: '/docs/platform-overview/',
+    label: 'Platform overview',
+    description: 'Launcher, sidebar, and workspace map',
+    group: 'Start',
+  },
+  {
+    href: '/docs/chatbox/',
+    label: 'Chatbox',
+    description: 'Main AI chat — goals, solutions, commands',
+    group: 'Product',
   },
   {
     href: '/docs/concepts/',
     label: 'Concepts',
     description: 'Twin, agent, workflow, rule, autonomy, audit',
-  },
-  {
-    href: '/docs/roles-and-permissions/',
-    label: 'Roles and permissions',
-    description: 'Two-key access: resource + action',
-  },
-  {
-    href: '/docs/data-hub/',
-    label: 'Map and manage data',
-    description: 'Ingest, map, validate, and version datasets',
+    group: 'Product',
   },
   {
     href: '/docs/studio/',
     label: 'Studio',
     description: 'Build agents and apps under guardrails',
+    group: 'Product',
+  },
+  {
+    href: '/docs/data-hub/',
+    label: 'Map and manage data',
+    description: 'Ingest, map, validate, and version datasets',
+    group: 'Product',
+  },
+  {
+    href: '/docs/roles-and-permissions/',
+    label: 'Roles and permissions',
+    description: 'Two-key access: resource + action',
+    group: 'Admin',
+  },
+  {
+    href: '/docs/settings-and-users/',
+    label: 'Settings and users',
+    description: 'Profile, invites, roles, sign-in options',
+    group: 'Admin',
   },
   {
     href: '/docs/trust-and-governance/',
     label: 'Trust and governance',
     description: 'Permission → rules → autonomy ladder',
+    group: 'Admin',
   },
   {
     href: '/docs/release-notes/',
     label: 'Release notes',
     description: 'Monthly changes by application',
+    group: 'Reference',
   },
   {
     href: '/docs/glossary/',
     label: 'Glossary',
     description: 'Shared vocabulary across the platform',
+    group: 'Reference',
   },
 ];
 
 export const DOCS_ROLE_ENTRIES = [
   {
     role: 'Admin',
-    href: '/docs/roles-and-permissions/',
-    copy: 'Invite users, set roles, and manage Workplace settings.',
+    href: '/docs/settings-and-users/',
+    copy: 'Invite users, set roles, and manage workspace settings.',
   },
   {
     role: 'Creator',

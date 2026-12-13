@@ -53,52 +53,51 @@ export function WorkspaceSidebar({
           borderBottom: `1px solid ${tokens.colors.border}`,
         }}
       >
-        {brand.logoSrc ? (
-          <a
-            href="/"
-            aria-label={BRAND_HOME_ARIA_LABEL}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              textDecoration: 'none',
-              color: 'inherit',
-            }}
-          >
-            <BrandLogo
-              size="sidebar"
-              src={brand.logoSrc}
-              alt=""
-            />
-          </a>
-        ) : (
-          <span
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: tokens.radius.md,
-              background: `linear-gradient(135deg, ${tokens.colors.accent}, ${tokens.colors.accentMuted})`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: tokens.fontSize.sm,
-              fontWeight: 700,
-              color: '#fff',
-              flexShrink: 0,
-            }}
-          >
-            {brand.logoMark}
-          </span>
-        )}
-        {!collapsed && !brand.logoSrc && (
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: tokens.fontSize.md, fontWeight: 600, color: tokens.colors.text }}>
-              {brand.name}
+        <a
+          href="/workspace/"
+          aria-label={BRAND_HOME_ARIA_LABEL}
+          title="Back to Workspace home"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: tokens.spacing.sm,
+            textDecoration: 'none',
+            color: 'inherit',
+            minWidth: 0,
+          }}
+        >
+          {brand.logoSrc ? (
+            <BrandLogo size="sidebar" src={brand.logoSrc} alt="" />
+          ) : (
+            <span
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: tokens.radius.md,
+                background: `linear-gradient(135deg, ${tokens.colors.accent}, ${tokens.colors.accentMuted})`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: tokens.fontSize.sm,
+                fontWeight: 700,
+                color: '#fff',
+                flexShrink: 0,
+              }}
+            >
+              {brand.logoMark}
+            </span>
+          )}
+          {!collapsed && (
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: tokens.fontSize.md, fontWeight: 600, color: tokens.colors.text }}>
+                {brand.name}
+              </div>
+              <div style={{ fontSize: tokens.fontSize.xs, color: tokens.colors.textMuted }}>
+                {brand.tagline ?? 'Enterprise AI OS'}
+              </div>
             </div>
-            <div style={{ fontSize: tokens.fontSize.xs, color: tokens.colors.textMuted }}>
-              {brand.tagline ?? 'Enterprise AI OS'}
-            </div>
-          </div>
-        )}
+          )}
+        </a>
       </div>
 
       <nav style={{ flex: 1, padding: '12px 8px', overflowY: 'auto' }}>

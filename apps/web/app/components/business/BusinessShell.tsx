@@ -31,7 +31,32 @@ export function BusinessShell({
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: 'var(--font-sans)' }}>
       <PremiumNav variant="business" />
       {(title || subtitle) && (
-        <header style={{ padding: '32px clamp(1rem, 4vw, 2rem) 0' }}>
+        <header style={{ padding: '24px clamp(1rem, 4vw, 2rem) 0' }}>
+          <p style={{ margin: '0 0 12px' }}>
+            <Link
+              href="/workspace/"
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--text-muted)',
+                textDecoration: 'none',
+              }}
+            >
+              ← Workspace home
+            </Link>
+            {' · '}
+            <Link
+              href="/workspace/chat/"
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--accent, #3b82f6)',
+                textDecoration: 'none',
+              }}
+            >
+              Chatbox
+            </Link>
+          </p>
           {title && <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>{title}</h1>}
           {subtitle && <p style={{ color: 'var(--text-muted)', marginTop: 8, fontSize: 15 }}>{subtitle}</p>}
         </header>
