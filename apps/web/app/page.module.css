@@ -669,6 +669,49 @@
   color: var(--text-soft);
 }
 
+.footerBottom a {
+  color: #5025d1;
+  font-weight: 600;
+}
+
+.faqList {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.faqItem {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.faqBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border: none;
+  background: transparent;
+  color: #14151a;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faqAnswer {
+  margin: 0;
+  padding: 0 1.15rem 1.1rem;
+  color: #4b4d57;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
 @media (max-width: 980px) {
   .pillarGrid,
   .pricingGrid,

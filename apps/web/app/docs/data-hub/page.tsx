@@ -4,24 +4,55 @@ import styles from '../docs.module.css';
 
 export default function Page() {
   return (
-    <DocsShell title="Map and manage data" lede="Ingest, map, validate, deduplicate, and version datasets for agents and twins.">
-      <div className={styles.callout}>
-        Use the product <Link href="/workspace/chat/">Chatbox</Link> as the main entry point while you read this section.
-      </div>
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>In this section</h2>
-        <p className={styles.sectionCopy}>
-          Detailed leaf guides (widgets, validators, step-by-step tutorials) will expand here. Structure follows the AI-Pass docs map: role-based entry, shared concepts, Studio, and Trust.
-        </p>
-        <ul className={styles.list}>
-          <li><strong>Chatbox</strong> — enter anything and route to plans, modules, or model chat</li>
-          <li><strong>Trust and governance</strong> — permission → rules → autonomy</li>
-          <li><strong>Studio</strong> — build under guardrails</li>
-        </ul>
-      </section>
+    <DocsShell
+      title="Map and manage data"
+      lede="For data engineers: ingest unstructured and system data into the AI-Pass schema, validate, version, and expose it to Studio, Chatbox, and lifecycle apps."
+    >
+      <ol className={styles.steps}>
+        <li className={styles.step}>
+          <div>
+            <p className={styles.stepTitle}>Connect sources</p>
+            <p className={styles.stepCopy}>
+              Use <Link href="/docs/technology/connectors/">connectors</Link> for ERP, CRM, tickets,
+              files, and events — map in place, no forced migration.
+            </p>
+          </div>
+        </li>
+        <li className={styles.step}>
+          <div>
+            <p className={styles.stepTitle}>Map to the twin</p>
+            <p className={styles.stepCopy}>
+              Align identifiers and relationships so Explorer and Inspector share one truth.
+            </p>
+          </div>
+        </li>
+        <li className={styles.step}>
+          <div>
+            <p className={styles.stepTitle}>Validate &amp; version</p>
+            <p className={styles.stepCopy}>
+              Catch schema drift, keep audit history, publish datasets to Knowledge and Data
+              Products.
+            </p>
+          </div>
+        </li>
+        <li className={styles.step}>
+          <div>
+            <p className={styles.stepTitle}>Build on it</p>
+            <p className={styles.stepCopy}>
+              Open <Link href="/docs/solutions/studio/">Studio</Link> or{' '}
+              <Link href="/workspace/chat/">Chatbox</Link> to generate governed apps on the mapped
+              graph.
+            </p>
+          </div>
+        </li>
+      </ol>
       <div className={styles.footerNav}>
-        <Link className={styles.footerLink} href="/docs/">← Docs home</Link>
-        <Link className={styles.footerLink} href="/docs/trust-and-governance/">Trust and governance →</Link>
+        <Link className={styles.footerLink} href="/docs/concepts/">
+          ← Concepts
+        </Link>
+        <Link className={styles.footerLink} href="/docs/technology/">
+          Technology →
+        </Link>
       </div>
     </DocsShell>
   );

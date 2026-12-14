@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { PremiumNav } from './components/premium/PremiumNav';
 import { BrandLogoLink } from './components/BrandLogoLink';
 import { FOOTER_COLUMNS } from './lib/site-nav';
@@ -12,60 +12,71 @@ const DEMO_MAILTO =
 
 const TRUST = [
   'Manufacturing',
+  'Automotive',
+  'Aerospace',
   'Banking',
   'Healthcare',
   'Government',
   'Defence',
-  'Logistics',
-  'Retail',
   'Energy',
 ];
 
-const PILLARS = [
+const STEPS = [
   {
-    title: 'Route every model',
-    copy: 'One control plane for GPT, Claude, Gemini, and private endpoints — with spend and policy attached.',
+    n: '01',
+    eyebrow: 'Requirements Manager',
+    title: 'Run AI at domain-expert level',
+    copy: 'Every solution starts with intent. AI-Pass reads requirements, checks them against your twins and prior projects, and flags conflicts before they reach design or deploy.',
+    href: '/docs/solutions/requirements/',
+    cta: 'See Requirements',
   },
   {
-    title: 'Govern by default',
-    copy: 'Approvals, inventory, and audit trails live in the infrastructure layer, not as an afterthought.',
+    n: '02',
+    eyebrow: 'Product Explorer',
+    title: 'Understand the product. Decide faster',
+    copy: 'Ask Explorer in plain language. AI traces answers across parts, requirements, tests, and suppliers — the twin nobody can hold in their head alone.',
+    href: '/docs/solutions/explorer/',
+    cta: 'See Explorer',
   },
   {
-    title: 'Deploy anywhere',
-    copy: 'Cloud, private cloud, hybrid, or air-gapped patterns for regulated operators.',
+    n: '03',
+    eyebrow: 'Error Inspector',
+    title: 'Know what breaks. Fix it fast',
+    copy: 'Pilot failures, line defects, field tickets — Inspector links issues to dependencies and evidence so teams resolve in minutes, not war rooms.',
+    href: '/docs/solutions/inspector/',
+    cta: 'See Inspector',
   },
-  {
-    title: 'Certify trust',
-    copy: 'Trust Engine scoring, monitoring, and compliance packs for ISO 42001 and SOC 2 paths.',
-  },
-];
+] as const;
 
-const FEATURES = [
+const FOUNDATION = [
+  { value: '1', label: 'Chatbox entry' },
+  { value: '5+', label: 'Lifecycle apps' },
+  { value: '40+', label: 'Connector classes' },
+  { value: '0', label: 'Forced migrations' },
+] as const;
+
+const FAQ = [
   {
-    eyebrow: 'Workspace',
-    title: 'One place to run enterprise AI',
-    copy: 'Agents, workflows, knowledge, and apps share the same identity, wallet, and governance rules.',
-    points: ['Unified command center', 'Shared AI wallet', 'Role-aware access'],
-    href: '/workspace',
-    cta: 'Open workspace',
+    q: 'What systems does AI-Pass integrate with?',
+    a: 'ERP, CRM, PLM/CAD-class systems, tickets, knowledge bases, and agent protocols (REST/MCP). Data is mapped in place — teams keep working in tools they know.',
   },
   {
-    eyebrow: 'Trust Engine',
-    title: 'Prove what your AI systems do',
-    copy: 'Certify systems, monitor runs, and keep an evidence trail ready for audits and regulators.',
-    points: ['Certification flows', 'Live monitoring', 'Public verification'],
-    href: '/workspace/trust',
-    cta: 'Explore Trust Engine',
+    q: 'Does AI-Pass replace our existing tools?',
+    a: 'No. AI-Pass is the intelligence and governance layer on top: Chatbox, Studio, Trust, and vertical apps connect systems instead of rip-and-replace.',
   },
   {
-    eyebrow: 'App Store',
-    title: 'Install certified business AI',
-    copy: 'Invoice, HR, supply chain, compliance, and more — scored apps ready for enterprise rollout.',
-    points: ['Scored catalog', 'Install into workspace', 'Enterprise admin controls'],
-    href: '/workspace/store',
-    cta: 'Browse App Store',
+    q: 'How long does setup take?',
+    a: 'Most teams start in the Chatbox the same day. Connector and twin onboarding for enterprise usually lands in one to two weeks with our team.',
   },
-];
+  {
+    q: 'Is my data secure?',
+    a: 'Encryption in transit and at rest, SSO/OIDC, role-based access, and hash-chained audit. Cloud, private cloud, hybrid, and air-gapped patterns for regulated operators.',
+  },
+  {
+    q: 'Where is the documentation?',
+    a: 'Full product, solutions, and technology docs live at /docs — Spread-class IA for get started, solutions, architecture, connectors, API, and security.',
+  },
+] as const;
 
 const PLANS = [
   {
@@ -103,7 +114,8 @@ const PLANS = [
 const COMPLIANCE = ['ISO 42001', 'ISO 27001', 'GDPR', 'NIS2', 'SOC 2'];
 
 export default function HomePageContent() {
-  // Marketing page is light-only — dark theme tokens wash out hero/pricing text & buttons.
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
   useEffect(() => {
     const root = document.documentElement;
     const prevTheme = root.dataset.theme;
@@ -127,33 +139,35 @@ export default function HomePageContent() {
           <div className={styles.heroInner}>
             <p className={styles.brandMark}>AI-Pass</p>
             <h1 id="hero-heading" className={styles.heroTitle}>
-              Enterprise AI infrastructure.{' '}
-              <span className={styles.heroTitleAccent}>Made clear.</span>
+              Know what changed.{' '}
+              <span className={styles.heroTitleAccent}>Know what breaks. Fix it fast.</span>
             </h1>
             <p className={styles.heroSub}>
-              Build, orchestrate, govern, and deploy secure AI across cloud and on-premises — one
-              platform for regulated business operations.
+              AI-Pass turns scattered enterprise data into governed twins and copilots — so people
+              and AI see how systems interact, where change creates risk, and how to ship safely.
             </p>
             <div className={styles.heroCtas}>
-              <a href={DEMO_MAILTO} className={styles.btnPrimary}>
+              <Link href="/workspace/chat/" className={styles.btnPrimary}>
+                Open Chatbox
+              </Link>
+              <a href={DEMO_MAILTO} className={styles.btnSecondary}>
                 Book enterprise demo
               </a>
-              <Link href="/demo" className={styles.btnSecondary}>
-                Try interactive demo
-              </Link>
             </div>
-            <p className={styles.heroNote}>No credit card · Enterprise-ready · On-prem options</p>
+            <p className={styles.heroNote}>
+              Manufacturing · Automotive · Defence · Healthcare · Government
+            </p>
           </div>
 
           <div className={styles.heroVisual} aria-hidden>
             <div className={styles.productStage}>
               <div className={styles.productChrome}>
-                <span>AI-Pass Workspace</span>
-                <span className={styles.productMeta}>Governed · Routed · Certified</span>
+                <span>AI-Pass Chatbox · Twin</span>
+                <span className={styles.productMeta}>Impact · Risk · Agent</span>
               </div>
               <div className={styles.productBody}>
                 <div className={styles.productRail}>
-                  {['Route', 'Govern', 'Trust', 'Store'].map((item) => (
+                  {['Requirements', 'Explorer', 'Inspector', 'Tickets', 'Studio'].map((item) => (
                     <span key={item} className={styles.productPill}>
                       {item}
                     </span>
@@ -161,12 +175,12 @@ export default function HomePageContent() {
                 </div>
                 <div className={styles.productPanels}>
                   <div>
-                    <strong>Model router</strong>
-                    <p>Policy-aware routing across public and private models.</p>
+                    <strong>Change impact</strong>
+                    <p>2-hop traversal across requirements, BOM, and service docs.</p>
                   </div>
                   <div>
-                    <strong>Trust score</strong>
-                    <p>Live certification status for production systems.</p>
+                    <strong>Open risks</strong>
+                    <p>Trust-scored findings with suggested agent next steps.</p>
                   </div>
                 </div>
               </div>
@@ -182,48 +196,38 @@ export default function HomePageContent() {
           ))}
         </section>
 
-        <section className={styles.section} aria-labelledby="pillars-heading">
+        <section className={styles.section} aria-labelledby="species-heading">
           <div className={styles.sectionHead}>
             <p className={styles.eyebrow}>Platform</p>
-            <h2 id="pillars-heading">Everything you need to put AI to work safely</h2>
+            <h2 id="species-heading">The intelligence layer for enterprise AI</h2>
             <p className={styles.sectionSub}>
-              Clear product storytelling with one job per section — infrastructure you can actually
-              operate.
+              Tools scatter truth across silos. AI-Pass aligns teams on one twin — Chatbox as the
+              front door, Studio to build, Trust to prove — with AI reconciling data in the
+              background.
             </p>
-          </div>
-          <div className={styles.pillarGrid}>
-            {PILLARS.map((pillar) => (
-              <article key={pillar.title} className={styles.pillar}>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.copy}</p>
-              </article>
-            ))}
           </div>
         </section>
 
-        {FEATURES.map((feature, index) => (
+        {STEPS.map((step, index) => (
           <section
-            key={feature.title}
+            key={step.eyebrow}
             className={`${styles.featureBand} ${index % 2 === 1 ? styles.featureBandAlt : ''}`}
-            aria-labelledby={`feature-${index}`}
+            aria-labelledby={`step-${step.n}`}
           >
             <div className={styles.featureCopy}>
-              <p className={styles.eyebrow}>{feature.eyebrow}</p>
-              <h2 id={`feature-${index}`}>{feature.title}</h2>
-              <p className={styles.sectionSub}>{feature.copy}</p>
-              <ul className={styles.pointList}>
-                {feature.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              <Link href={feature.href} className={styles.linkAccent}>
-                {feature.cta} →
+              <p className={styles.eyebrow}>
+                STEP {step.n} — {step.eyebrow}
+              </p>
+              <h2 id={`step-${step.n}`}>{step.title}</h2>
+              <p className={styles.sectionSub}>{step.copy}</p>
+              <Link href={step.href} className={styles.linkAccent}>
+                {step.cta} →
               </Link>
             </div>
             <div className={styles.featureVisual} aria-hidden>
               <div className={styles.featurePanel}>
-                <span className={styles.featureBadge}>{feature.eyebrow}</span>
-                <p className={styles.featurePanelTitle}>{feature.title}</p>
+                <span className={styles.featureBadge}>{step.eyebrow}</span>
+                <p className={styles.featurePanelTitle}>{step.title}</p>
                 <div className={styles.featureBars}>
                   <span />
                   <span />
@@ -233,6 +237,31 @@ export default function HomePageContent() {
             </div>
           </section>
         ))}
+
+        <section className={styles.section} aria-labelledby="foundation-heading">
+          <div className={styles.sectionHead}>
+            <p className={styles.eyebrow}>Foundation</p>
+            <h2 id="foundation-heading">One twin. Your connectors. No migration tax.</h2>
+            <p className={styles.sectionSub}>
+              Connecting tools is easy. Making them agree is hard. AI-Pass maps ERP, CRM, PLM,
+              tickets, and knowledge in place — then Chatbox, Explorer, and Inspector answer from
+              the same governed graph.
+            </p>
+          </div>
+          <div className={styles.pillarGrid}>
+            {FOUNDATION.map((item) => (
+              <article key={item.label} className={styles.pillar}>
+                <h3>{item.value}</h3>
+                <p>{item.label}</p>
+              </article>
+            ))}
+          </div>
+          <p style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+            <Link href="/docs/technology/" className={styles.linkAccent}>
+              Read technology docs →
+            </Link>
+          </p>
+        </section>
 
         <section className={styles.section} id="pricing" aria-labelledby="pricing-heading">
           <div className={styles.sectionHead}>
@@ -281,6 +310,33 @@ export default function HomePageContent() {
           </div>
         </section>
 
+        <section className={styles.section} aria-labelledby="faq-heading">
+          <div className={styles.sectionHead}>
+            <p className={styles.eyebrow}>FAQ</p>
+            <h2 id="faq-heading">Common questions</h2>
+            <p className={styles.sectionSub}>Integrations, setup, security, and docs.</p>
+          </div>
+          <div className={styles.faqList}>
+            {FAQ.map((item, i) => {
+              const open = openFaq === i;
+              return (
+                <div key={item.q} className={styles.faqItem}>
+                  <button
+                    type="button"
+                    className={styles.faqBtn}
+                    aria-expanded={open}
+                    onClick={() => setOpenFaq(open ? null : i)}
+                  >
+                    {item.q}
+                    <span aria-hidden>{open ? '−' : '+'}</span>
+                  </button>
+                  {open ? <p className={styles.faqAnswer}>{item.a}</p> : null}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         <section className={styles.compliance} aria-label="Compliance posture">
           {COMPLIANCE.map((item) => (
             <span key={item}>{item}</span>
@@ -288,15 +344,15 @@ export default function HomePageContent() {
         </section>
 
         <section className={styles.finalCta} aria-labelledby="final-cta">
-          <h2 id="final-cta">Ready to run AI like infrastructure?</h2>
-          <p>Book a demo with our team, or explore the interactive product walkthrough.</p>
+          <h2 id="final-cta">Launch faster. See how.</h2>
+          <p>Open Chatbox now, or book a working session with our enterprise team.</p>
           <div className={styles.heroCtas}>
-            <a href={DEMO_MAILTO} className={styles.btnOnPurple}>
+            <Link href="/workspace/chat/" className={styles.btnOnPurple}>
+              Open Chatbox
+            </Link>
+            <a href={DEMO_MAILTO} className={styles.btnGhostOnPurple}>
               Book enterprise demo
             </a>
-            <Link href="/demo" className={styles.btnGhostOnPurple}>
-              Try interactive demo
-            </Link>
           </div>
         </section>
       </main>
@@ -304,7 +360,7 @@ export default function HomePageContent() {
       <footer className={styles.footer}>
         <div className={styles.footerTop}>
           <BrandLogoLink />
-          <p className={styles.footerTag}>Enterprise AI Infrastructure Platform</p>
+          <p className={styles.footerTag}>Enterprise AI Operating System</p>
         </div>
         <div className={styles.footerGrid}>
           {FOOTER_COLUMNS.slice(0, 5).map((column) => (
@@ -328,7 +384,7 @@ export default function HomePageContent() {
         </div>
         <div className={styles.footerBottom}>
           <span>© {new Date().getFullYear()} AI-Pass</span>
-          <span>Secure · Governed · Deployable</span>
+          <Link href="/docs/">Documentation</Link>
         </div>
       </footer>
     </div>

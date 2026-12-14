@@ -5,30 +5,69 @@ export type DocsNavItem = {
   group?: string;
 };
 
-/** Docs IA — Spread-style sidebar groups, AI-Pass content. */
+/**
+ * Docs IA — Spread-class depth for AI-Pass:
+ * Start → Solutions (lifecycle apps) → Product → Technology → Admin → Reference
+ */
 export const DOCS_NAV: DocsNavItem[] = [
   {
     href: '/docs/',
     label: 'Overview',
-    description: 'How AI-Pass documentation is organised',
+    description: 'Make enterprise AI accessible, governed, and actionable',
     group: 'Start',
   },
   {
     href: '/docs/get-started/',
     label: 'Get started',
-    description: 'From signup to first governed run',
+    description: 'Sign in, open Chatbox, first governed run',
     group: 'Start',
   },
   {
     href: '/docs/platform-overview/',
     label: 'Platform overview',
-    description: 'Launcher, sidebar, and workspace map',
+    description: 'Launcher, sidebar, apps vs management',
     group: 'Start',
+  },
+  {
+    href: '/docs/solutions/',
+    label: 'Solutions overview',
+    description: 'Lifecycle apps across R&D, ops, and aftermarket',
+    group: 'Solutions',
+  },
+  {
+    href: '/docs/solutions/studio/',
+    label: 'Build your own',
+    description: 'Studio — low-code solutions under guardrails',
+    group: 'Solutions',
+  },
+  {
+    href: '/docs/solutions/requirements/',
+    label: 'Requirements Manager',
+    description: 'Intent → structured specs → linked twins',
+    group: 'Solutions',
+  },
+  {
+    href: '/docs/solutions/explorer/',
+    label: 'Product Explorer',
+    description: 'Ask the twin — parts, signals, traceability',
+    group: 'Solutions',
+  },
+  {
+    href: '/docs/solutions/inspector/',
+    label: 'Error Inspector',
+    description: 'Trace defects to root cause across systems',
+    group: 'Solutions',
+  },
+  {
+    href: '/docs/solutions/tickets/',
+    label: 'Ticket Analyzer',
+    description: 'AI summaries, fixes, and multilingual support',
+    group: 'Solutions',
   },
   {
     href: '/docs/chatbox/',
     label: 'Chatbox',
-    description: 'Main AI chat — goals, solutions, commands',
+    description: 'Main product chat — goals, builds, commands',
     group: 'Product',
   },
   {
@@ -38,16 +77,34 @@ export const DOCS_NAV: DocsNavItem[] = [
     group: 'Product',
   },
   {
-    href: '/docs/studio/',
-    label: 'Studio',
-    description: 'Build agents and apps under guardrails',
+    href: '/docs/data-hub/',
+    label: 'Map and manage data',
+    description: 'Ingest, map, validate, version datasets',
     group: 'Product',
   },
   {
-    href: '/docs/data-hub/',
-    label: 'Map and manage data',
-    description: 'Ingest, map, validate, and version datasets',
-    group: 'Product',
+    href: '/docs/technology/',
+    label: 'Architecture',
+    description: 'Layers, runtime, providers, hosting',
+    group: 'Technology',
+  },
+  {
+    href: '/docs/technology/connectors/',
+    label: 'Connectors',
+    description: 'ERP, CRM, PLM, CAD, tickets — no migration',
+    group: 'Technology',
+  },
+  {
+    href: '/docs/technology/api/',
+    label: 'API & MCP',
+    description: 'REST, streaming, agent tool protocols',
+    group: 'Technology',
+  },
+  {
+    href: '/docs/technology/security/',
+    label: 'Security & residency',
+    description: 'Encryption, SSO, air-gap, audit',
+    group: 'Technology',
   },
   {
     href: '/docs/roles-and-permissions/',
@@ -58,7 +115,7 @@ export const DOCS_NAV: DocsNavItem[] = [
   {
     href: '/docs/settings-and-users/',
     label: 'Settings and users',
-    description: 'Profile, invites, roles, sign-in options',
+    description: 'Profile, invites, roles, sign-in',
     group: 'Admin',
   },
   {
@@ -88,9 +145,14 @@ export const DOCS_ROLE_ENTRIES = [
     copy: 'Invite users, set roles, and manage workspace settings.',
   },
   {
+    role: 'Data engineer',
+    href: '/docs/data-hub/',
+    copy: 'Ingest and map product or business data into the twin.',
+  },
+  {
     role: 'Creator',
-    href: '/docs/studio/',
-    copy: 'Build agents and workflows with the rule builder and confirmation gate.',
+    href: '/docs/solutions/studio/',
+    copy: 'Build solutions in Studio and Chatbox under guardrails.',
   },
   {
     role: 'Approver',

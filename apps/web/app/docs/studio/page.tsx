@@ -4,24 +4,26 @@ import styles from '../docs.module.css';
 
 export default function Page() {
   return (
-    <DocsShell title="Studio" lede="Build agents and apps under permission, rules, and the confirmation gate.">
+    <DocsShell
+      title="Studio"
+      lede="Build agents and apps under guardrails — the product surface documented in depth under Solutions → Build your own."
+    >
       <div className={styles.callout}>
-        Use the product <Link href="/workspace/chat/">Chatbox</Link> as the main entry point while you read this section.
+        Full guide: <Link href="/docs/solutions/studio/">Build your own (Studio)</Link>. Open the
+        app at <Link href="/studio/">/studio</Link>.
       </div>
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>In this section</h2>
-        <p className={styles.sectionCopy}>
-          Detailed leaf guides (widgets, validators, step-by-step tutorials) will expand here. Structure follows the AI-Pass docs map: role-based entry, shared concepts, Studio, and Trust.
-        </p>
-        <ul className={styles.list}>
-          <li><strong>Chatbox</strong> — enter anything and route to plans, modules, or model chat</li>
-          <li><strong>Trust and governance</strong> — permission → rules → autonomy</li>
-          <li><strong>Studio</strong> — build under guardrails</li>
-        </ul>
-      </section>
+      <ul className={styles.list}>
+        <li>Requirements → compile → workflow / web / mobile canvas</li>
+        <li>Governance panel: risk, approval, audit</li>
+        <li>Deploy gated by membership and Trust</li>
+      </ul>
       <div className={styles.footerNav}>
-        <Link className={styles.footerLink} href="/docs/">← Docs home</Link>
-        <Link className={styles.footerLink} href="/docs/trust-and-governance/">Trust and governance →</Link>
+        <Link className={styles.footerLink} href="/docs/chatbox/">
+          ← Chatbox
+        </Link>
+        <Link className={styles.footerLink} href="/docs/solutions/studio/">
+          Build your own →
+        </Link>
       </div>
     </DocsShell>
   );
