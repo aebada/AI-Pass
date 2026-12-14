@@ -116,4 +116,8 @@ for logo_asset in logo.svg logo-light.svg logo-icon.svg icon.svg; do
   fi
 done
 
+# Never ship Next.js RSC flight dumps (crawlers hit /path.txt and leak payloads)
+find "$WEB/out" -type f -name '*.txt' ! -name 'robots.txt' -delete
+echo "Stripped RSC *.txt from static export (kept robots.txt if present)"
+
 echo "Static export ready: $WEB/out/"

@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
 # Lean Hostinger deploy: upload ONLY the static export (apps/web/out), never the git repo.
 # Requires: FTP_HOST FTP_USER FTP_PASS  (FTP_REMOTE_DIR defaults to /)
-#
-# Best practices vs full-repo FTP:
-# - No .git / packages / apps source on public_html
-# - Strip RSC *.txt flight dumps before upload
-# - Keep large desktop binaries out of this pass (upload separately if needed)
-# - Prefer overlay without --delete unless LEAN_DELETE=1
 
 set -euo pipefail
 
@@ -23,11 +17,16 @@ if [[ ! -f "$OUT_DIR/index.html" ]]; then
   "$ROOT/scripts/build-web-static.sh"
 fi
 
-# Drop RSC flight dumps — they waste disk and get hit by crawlers
+# Drop RSC flight dumps locally
 find "$OUT_DIR" -type f -name '*.txt' ! -name 'robots.txt' -delete
 
-# Keep sibling *.html shells: Hostinger .htaccess still rewrites some paths to path.html.
-# DirectoryIndex folders (*/index.html) remain the primary clean-URL target.
+# Ensure .htaccess (with .txt redirect) is present
+if [[ -f "$ROOT/apps/web/public/.htaccess" ]]; then
+  cp "$ROOT/apps/web/public/.htaccess" "$OUT_DIR/.htaccess"
+fi
+
+# Also strip txt during build output as a safety net after mirror step in build script
+find "$OUT_DIR" -type f -name '*.txt' ! -name 'robots.txt' -delete
 
 if ! command -v lftp >/dev/null 2>&1; then
   echo "error: lftp required" >&2
@@ -39,7 +38,6 @@ if [[ "${LEAN_DELETE:-0}" == "1" ]]; then
   DELETE_FLAG="--delete"
 fi
 
-# Exclude heavy desktop packages from the lean web mirror (serve via CDN or manual upload)
 EXCLUDE=(
   --exclude-glob 'downloads/*.dmg'
   --exclude-glob 'downloads/*.exe'
@@ -47,6 +45,7 @@ EXCLUDE=(
   --exclude-glob 'downloads/*.deb'
   --exclude-glob 'downloads/*.zip'
   --exclude-glob '**/*.map'
+  --exclude-glob '**/*.txt'
 )
 
 echo "Lean upload $OUT_DIR -> ftp://${FTP_HOST}${FTP_REMOTE_DIR}"
@@ -57,5 +56,17 @@ lftp -u "$FTP_USER","$FTP_PASS" "ftp://${FTP_HOST}" -e "
   mirror -R -a --parallel=6 $DELETE_FLAG ${EXCLUDE[*]} $OUT_DIR $FTP_REMOTE_DIR;
   quit
 "
+
+echo "Purging stale RSC *.txt on remote..."
+python3 "$ROOT/scripts/purge-remote-rsc-txt.py"
+
+# Ensure robots.txt still present if we had one
+if [[ -f "$OUT_DIR/robots.txt" ]]; then
+  lftp -u "$FTP_USER","$FTP_PASS" "ftp://${FTP_HOST}" -e "
+    set ftp:ssl-allow no;
+    put -O ${FTP_REMOTE_DIR} $OUT_DIR/robots.txt;
+    quit
+  " || true
+fi
 
 echo "Lean deploy complete."

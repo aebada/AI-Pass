@@ -1,14 +1,13 @@
 # Hostinger / Apache — Next.js static export routing
 <IfModule mod_rewrite.c>
   RewriteEngine On
-
-# --- Node.js API proxy (Google / NextAuth) ---
-# Merge docs/apache-api-proxy.htaccess into public_html/.htaccess BEFORE the SPA fallback.
-# Requires mod_proxy on Hostinger. See docs/DEPLOY-AUTH.md.
-
   RewriteBase /
 
-  # Existing files (incl. _next assets)
+  # Allow robots.txt only — never serve Next.js RSC flight dumps (*.txt)
+  RewriteRule ^robots\.txt$ - [L]
+  RewriteRule ^(.+)\.txt$ /$1/ [R=301,L]
+
+  # Existing files (incl. _next assets) — after .txt redirect
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
@@ -25,6 +24,11 @@
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteCond %{REQUEST_FILENAME}.html -f
   RewriteRule ^(.+?)/?$ $1.html [L]
+
+  # Directory index
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+?)/?$ $1/index.html [L]
 
   # Fallback SPA shell
   RewriteRule ^ /index.html [L]
