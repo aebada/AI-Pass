@@ -189,9 +189,13 @@ function localAssistantReply(prompt: string): string {
 
 function listSolutionsReply(): { content: string; hrefs: Array<{ label: string; href: string }> } {
   const caps = SOLUTION_CATALOG.filter((s) => s.kind === 'capability');
+  const platform = SOLUTION_CATALOG.filter((s) => s.kind === 'platform');
   const verticals = SOLUTION_CATALOG.filter((s) => s.kind === 'vertical' || s.kind === 'industry');
   const lines = [
     'Complete solutions available from Chatbox:',
+    '',
+    'Platform — agents & models',
+    ...platform.map((c) => `• ${c.title} — ${c.summary}`),
     '',
     'Form & intake capabilities',
     ...caps.map((c) => `• ${c.title} — ${c.summary}`),
@@ -204,6 +208,8 @@ function listSolutionsReply(): { content: string; hrefs: Array<{ label: string; 
   return {
     content: lines.join('\n'),
     hrefs: [
+      { label: 'Interoperability Hub', href: '/workspace/interop/' },
+      { label: 'Explainability Console', href: '/workspace/explainability/' },
       { label: 'Solutions overview', href: '/solutions/' },
       { label: 'My Solutions', href: '/workspace/solutions/' },
       { label: 'Solution Studio', href: '/studio/' },

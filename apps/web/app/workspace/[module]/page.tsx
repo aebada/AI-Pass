@@ -27,6 +27,8 @@ const DEDICATED_MODULE_IDS = new Set([
   'trust',
   'compliance',
   'presence',
+  'interop',
+  'explainability',
   'wallet',
   'settings',
   'admin',

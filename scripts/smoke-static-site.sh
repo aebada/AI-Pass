@@ -76,9 +76,17 @@ PAGES=(
   /workspace/wallet/
   /studio/
   /solutions/
+  /solutions/interoperability/
+  /solutions/explainability/
+  /workspace/interop/
+  /workspace/explainability/
   /docs/
   /docs/solutions/
+  /docs/solutions/interoperability/
+  /docs/solutions/explainability/
   /docs/technology/
+  /docs/technology/interoperability/
+  /docs/technology/explainability/
   /docs/chatbox/
   /login/
 )

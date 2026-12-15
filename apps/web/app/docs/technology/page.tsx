@@ -72,6 +72,12 @@ export default function Page() {
             <Link href="/docs/technology/connectors/">Connectors</Link>
           </li>
           <li>
+            <Link href="/docs/technology/interoperability/">Interoperability</Link>
+          </li>
+          <li>
+            <Link href="/docs/technology/explainability/">Explainability</Link>
+          </li>
+          <li>
             <Link href="/docs/technology/api/">API &amp; MCP</Link>
           </li>
           <li>

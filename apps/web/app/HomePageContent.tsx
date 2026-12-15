@@ -50,19 +50,23 @@ const STEPS = [
 
 const FOUNDATION = [
   { value: '1', label: 'Chatbox entry' },
-  { value: '5+', label: 'Lifecycle apps' },
-  { value: '40+', label: 'Connector classes' },
+  { value: 'Interop', label: 'Agents · models · systems' },
+  { value: 'Explain', label: 'Citations · policy · Trust' },
   { value: '0', label: 'Forced migrations' },
 ] as const;
 
 const FAQ = [
   {
     q: 'What systems does AI-Pass integrate with?',
-    a: 'ERP, CRM, PLM/CAD-class systems, tickets, knowledge bases, and agent protocols (REST/MCP). Data is mapped in place — teams keep working in tools they know.',
+    a: 'ERP, CRM, PLM/CAD-class systems, tickets, knowledge bases, and agent protocols (REST/MCP). The Interoperability Hub maps data in place — teams keep working in tools they know.',
+  },
+  {
+    q: 'Can we explain agent and model decisions?',
+    a: 'Yes. The Explainability Console shows decision timelines, citations, policy reason codes, and model cards — scored as a Trust dimension and exportable for auditors.',
   },
   {
     q: 'Does AI-Pass replace our existing tools?',
-    a: 'No. AI-Pass is the intelligence and governance layer on top: Chatbox, Studio, Trust, and vertical apps connect systems instead of rip-and-replace.',
+    a: 'No. AI-Pass is the intelligence and governance layer on top: Chatbox, Studio, Trust, Interoperability, and vertical apps connect systems instead of rip-and-replace.',
   },
   {
     q: 'How long does setup take?',
@@ -243,9 +247,10 @@ export default function HomePageContent() {
             <p className={styles.eyebrow}>Foundation</p>
             <h2 id="foundation-heading">One twin. Your connectors. No migration tax.</h2>
             <p className={styles.sectionSub}>
-              Connecting tools is easy. Making them agree is hard. AI-Pass maps ERP, CRM, PLM,
-              tickets, and knowledge in place — then Chatbox, Explorer, and Inspector answer from
-              the same governed graph.
+              Connecting tools is easy. Making them agree is hard. Interoperability Hub maps ERP,
+              CRM, PLM, tickets, and knowledge in place — Explainability proves why agents and
+              models acted — then Chatbox, Explorer, and Inspector answer from the same governed
+              graph.
             </p>
           </div>
           <div className={styles.pillarGrid}>
@@ -257,8 +262,16 @@ export default function HomePageContent() {
             ))}
           </div>
           <p style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+            <Link href="/solutions/interoperability/" className={styles.linkAccent}>
+              Interoperability →
+            </Link>
+            {' · '}
+            <Link href="/solutions/explainability/" className={styles.linkAccent}>
+              Explainability →
+            </Link>
+            {' · '}
             <Link href="/docs/technology/" className={styles.linkAccent}>
-              Read technology docs →
+              Technology docs →
             </Link>
           </p>
         </section>

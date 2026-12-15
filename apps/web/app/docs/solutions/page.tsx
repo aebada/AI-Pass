@@ -68,6 +68,20 @@ export default function Page() {
                 </td>
                 <td>Custom apps on your mapped data and ontology</td>
               </tr>
+              <tr>
+                <td>Platform</td>
+                <td>
+                  <Link href="/docs/solutions/interoperability/">Interoperability Hub</Link>
+                </td>
+                <td>Agents, models, and systems of record on one plane</td>
+              </tr>
+              <tr>
+                <td>Platform</td>
+                <td>
+                  <Link href="/docs/solutions/explainability/">Explainability Console</Link>
+                </td>
+                <td>Citations, policy rationale, and Trust scores for AI decisions</td>
+              </tr>
             </tbody>
           </table>
         </div>

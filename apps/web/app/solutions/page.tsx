@@ -153,6 +153,19 @@ const INDUSTRIES = [
   },
 ] as const;
 
+const PLATFORM_SOLUTIONS = [
+  {
+    title: 'Interoperability Hub',
+    copy: 'Agents, models, and systems of record on one twin — REST, MCP, LiveSync, Provider Hub ports — without rip-and-replace.',
+    href: '/solutions/interoperability',
+  },
+  {
+    title: 'Explainability Console',
+    copy: 'Decision timelines, citations, policy reason codes, and Trust explainability scores for agents and models.',
+    href: '/solutions/explainability',
+  },
+] as const;
+
 const DIFFERENTIATORS = [
   {
     title: 'Governed by design',
@@ -201,7 +214,29 @@ export default function SolutionsPage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="capabilities-heading">
+      <section className={styles.section} aria-labelledby="platform-solutions-heading">
+        <div className={styles.sectionHeader}>
+          <p className={styles.sectionLabel}>Agents &amp; models</p>
+          <h2 id="platform-solutions-heading" className={styles.sectionTitle}>
+            Interoperability and explainability — full solutions
+          </h2>
+          <p className={styles.sectionDesc}>
+            Connect agents and models across your stack, then prove why every decision happened — scored in
+            Trust and ready for auditors.
+          </p>
+        </div>
+        <div className={styles.industryGrid}>
+          {PLATFORM_SOLUTIONS.map((item) => (
+            <Link key={item.title} href={item.href} className={styles.industryCard}>
+              <h3 className={styles.industryTitle}>{item.title}</h3>
+              <p className={styles.industryCopy}>{item.copy}</p>
+              <span className={styles.industryLink}>Open solution →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="capabilities-heading">
         <div className={styles.sectionHeader}>
           <p className={styles.sectionLabel}>Capability coverage</p>
           <h2 id="capabilities-heading" className={styles.sectionTitle}>
@@ -222,7 +257,7 @@ export default function SolutionsPage() {
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="industries-heading">
+      <section className={styles.section} aria-labelledby="industries-heading">
         <div className={styles.sectionHeader}>
           <p className={styles.sectionLabel}>Industry solutions</p>
           <h2 id="industries-heading" className={styles.sectionTitle}>

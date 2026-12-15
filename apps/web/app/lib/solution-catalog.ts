@@ -192,6 +192,28 @@ export const SOLUTION_CATALOG: SolutionCatalogItem[] = [
     tags: ['templates'],
   },
   {
+    id: 'interoperability',
+    title: 'Interoperability Hub',
+    kind: 'platform',
+    summary: 'Agents, models, and systems of record on one twin and protocol plane.',
+    buildPrompt:
+      'Build an Interoperability Hub solution: map ERP/CRM/PLM connectors into the twin, declare agent-to-agent mesh over MCP/REST, attach Provider Hub model ports, and keep identity/wallet/Trust shared across surfaces.',
+    href: '/workspace/interop/',
+    match: /\b(interop|interoperab|agent mesh|model port|cross.?system|connect(or)?s? (for )?agents|mcp mesh)\b/i,
+    tags: ['interop', 'agents', 'models', 'connectors'],
+  },
+  {
+    id: 'explainability',
+    title: 'Explainability Console',
+    kind: 'platform',
+    summary: 'Why agents acted and models answered — citations, policy, Trust scores.',
+    buildPrompt:
+      'Build an Explainability Console for AI agents and models: decision timelines, citation panels, policy reason codes, model cards, Trust explainability scores, and auditor export packs.',
+    href: '/workspace/explainability/',
+    match: /\b(explainab|xai|why (did|the) (agent|model)|citation(s)?|decision (timeline|rationale)|model (card|transparency)|interpretab)\b/i,
+    tags: ['explainability', 'trust', 'agents', 'models'],
+  },
+  {
     id: 'invoice-ai',
     title: 'Invoice AI',
     kind: 'vertical',
@@ -291,10 +313,12 @@ export function listSolutionsByKind(kind?: SolutionKind): SolutionCatalogItem[] 
 }
 
 export const SOLUTION_CHAT_SUGGESTIONS = [
+  'Build Interoperability Hub for agents and models',
+  'Build Explainability Console for AI agents and models',
   'Build Invoice AI: parse PDF and recommend approval',
   'Build a lead capture form with CRM sync',
   'Create a healthcare patient intake with e-sign',
-  'Generate a scored employee onboarding quiz',
+  'Explain the last agent run with citations',
   'Open my solutions',
   'List complete form capabilities',
 ] as const;

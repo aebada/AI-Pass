@@ -65,6 +65,18 @@ export const DOCS_NAV: DocsNavItem[] = [
     group: 'Solutions',
   },
   {
+    href: '/docs/solutions/interoperability/',
+    label: 'Interoperability Hub',
+    description: 'Agents, models, and systems on one protocol plane',
+    group: 'Solutions',
+  },
+  {
+    href: '/docs/solutions/explainability/',
+    label: 'Explainability Console',
+    description: 'Why agents acted · why models answered',
+    group: 'Solutions',
+  },
+  {
     href: '/docs/chatbox/',
     label: 'Chatbox',
     description: 'Main product chat — goals, builds, commands',
@@ -92,6 +104,18 @@ export const DOCS_NAV: DocsNavItem[] = [
     href: '/docs/technology/connectors/',
     label: 'Connectors',
     description: 'ERP, CRM, PLM, CAD, tickets — no migration',
+    group: 'Technology',
+  },
+  {
+    href: '/docs/technology/interoperability/',
+    label: 'Interoperability',
+    description: 'Data, agents, models, control planes',
+    group: 'Technology',
+  },
+  {
+    href: '/docs/technology/explainability/',
+    label: 'Explainability',
+    description: 'Citations, policy rationale, model cards',
     group: 'Technology',
   },
   {
